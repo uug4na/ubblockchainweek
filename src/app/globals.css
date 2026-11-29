@@ -4023,13 +4023,20 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .app-guide .guide-switch button { font-size: 14px; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-guide .guide-rows { margin: 0; }
 .app-guide .guide-rows .soon-tag { margin-left: 8px; vertical-align: 1px; }
-.app-guide .guide-static { cursor: default; }
+.app-guide .guide-item { position: relative; }
 .app-guide .guide-rows { background: transparent; border-radius: 0; }
 .app-guide .settings-row { padding: 10px 0; font-size: 16px; font-weight: 600; transition: opacity .15s; }
-.app-guide .settings-row::after { left: 42px !important; }
-.app-guide a.settings-row:active { opacity: .6; }
+.app-guide .guide-item::after { left: 42px !important; }
+.app-guide button.settings-row:active { opacity: .6; }
 .app-guide .settings-row > span small { display: block; margin-top: 1px; font-size: 13px; font-weight: 400; }
-.app-guide .settings-row > svg:last-child { color: var(--label-3); }
+.app-guide .settings-row > svg:last-child { grid-column: 4; color: var(--label-3); transition: transform .2s; }
+.app-guide .settings-row.is-open > svg:last-child { transform: rotate(180deg); }
+.app-guide .guide-more { padding: 2px 0 16px 42px; }
+.app-guide .guide-more ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--label-2); }
+.app-guide .guide-more li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; }
+.app-guide .guide-more li > span { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-size: 12px; font-weight: 700; line-height: 1; color: var(--label); background: var(--fill); }
+.app-guide .guide-more .btn { margin-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .app-guide .settings-row > svg:last-child { transition: none; } }
 
 /* Achievements: easier to read (owner, 20 Nov). Same tiles and medals; bigger text, full contrast on the name,
    a brighter line under it. Locked ones are told apart by the grey medal and lock, not by greyed-out text. */
