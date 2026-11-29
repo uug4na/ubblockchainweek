@@ -9,7 +9,7 @@ import {
   CalendarDays, ChevronRight, Dices, Gift, Handshake, MapPin, MessageCircle, QrCode, Radio, Star, UsersRound,
   type LucideIcon,
 } from "lucide-react";
-import { DESK_STARS, MERCH_COST } from "@/data/rewards";
+import { DESK_STARS } from "@/data/rewards";
 import { useOpen, type Open } from "@/lib/open";
 
 type Row = { icon: LucideIcon; tile: string; title: string; line: string; href?: string; soon?: boolean };
@@ -32,7 +32,7 @@ const tabsFor = (open: Open): Tab[] => [
       { icon: Star, tile: "t-citric", title: "Earn stars", line: "Sign-up, session posters and tasks", href: "/app/stars", soon: !open.stars },
       { icon: Handshake, tile: "t-fushia", title: "Proof of Meet", line: "Scan someone new, earn together", href: "/app/games/meet", soon: !open.games },
       { icon: Dices, tile: "t-klein", title: "Play games", line: "Shagai, Coin flip, Scratch, Devee", href: "/app/games", soon: !open.games },
-      { icon: Gift, tile: "t-aqua", title: "Spend them", line: `Merch for ${MERCH_COST}★, AMA and workshop seats`, href: "/app/merch", soon: !open.merch },
+      { icon: Gift, tile: "t-aqua", title: "Spend them", line: "ARDCoin and merch", href: "/app/merch", soon: !open.merch },
     ],
   },
   {
