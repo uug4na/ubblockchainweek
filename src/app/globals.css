@@ -4233,6 +4233,19 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .ig-row input { height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--cell, #fff); color: var(--label); font: inherit; font-size: 16px; }
 .ig-row input:focus { outline: none; box-shadow: 0 0 0 2px var(--accent, var(--label)); }
 
+/* Social tasks: guide, what to do on each post, and the star reward (owner, 29 Nov; 0117) */
+.task-guide { margin: 0 0 12px; padding: 14px; border-radius: var(--r); background: var(--fill-2); font-size: 14px; color: var(--label-2); }
+.task-guide b { color: var(--label); font-size: 15px; }
+.task-guide ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.task-guide li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; line-height: 1.45; }
+.task-guide li > span { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-size: 12px; font-weight: 700; color: var(--label); background: var(--fill); }
+.task > p.task-body { display: block; }
+.task-acts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; min-height: 36px; align-items: center; }
+.task-acts > span { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--label); white-space: nowrap; }
+.task-acts svg { flex: none; }
+@media (max-width: 360px) { .task-acts { gap: 4px; } .task-acts > span { gap: 4px; font-size: 12px; } .task-acts svg { width: 15px; height: 15px; } }
+.task .task-stars, .group-task .section-mini-head .task-stars { padding: 4px 10px; border-radius: 6px; background: color-mix(in srgb, var(--star-text) 16%, transparent); color: var(--star-text); font-size: 15px; font-weight: 700; }
+
 /* Predictions, Polymarket-style (owner, 25 Nov): green = Higher / Yes, red = Lower / No */
 .pms { display: grid; gap: 12px; }
 .pm { --g: #27ae60; --rd: #e5484d; display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: var(--cell, var(--white)); border: 1px solid var(--line); }
