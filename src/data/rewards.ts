@@ -21,6 +21,8 @@ export const starsFor = (s: Pick<Session, "kind" | "title">) => (isAma(s) ? 50 :
 export const FIRST_N = 30;
 export const firstNFor = (s: Pick<Session, "kind" | "title">) => (isAma(s) || s.kind === "Workshop" ? FIRST_N : null);
 
+export type TaskAction = "like" | "comment" | "story";
+
 export type SocialTask = {
   id: string;
   title: string;
@@ -33,6 +35,7 @@ export type SocialTask = {
   verify: "auto" | "review";
   proofLabel: string;
   proofPlaceholder: string;
+  actions?: TaskAction[]; // what to do on the post (0117): shown as icons on the card
   mn?: { title: string; body: string; cta: string }; // Mongolian copy (seeded steps; the English app ignores it)
 };
 

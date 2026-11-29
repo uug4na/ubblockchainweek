@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Clock, ExternalLink, ImagePlus, ScanLine, Share2, Copy, Star, MapPin, Users, Gift } from "lucide-react";
+import { Check, Clock, ExternalLink, ImagePlus, ScanLine, Share2, Copy, Star, MapPin, Users, Gift, Heart, MessageCircle, CirclePlus } from "lucide-react";
 import { AuthPanel } from "@/components/AuthPanel";
 import { RewardsHead } from "@/components/RewardsHead";
 import { api, setMe, useMe, type Me } from "@/lib/me";
-import { DESK_STARS, REFERRAL_STARS, type SocialTask } from "@/data/rewards";
+import { DESK_STARS, REFERRAL_STARS, type SocialTask, type TaskAction } from "@/data/rewards";
 import { useTaskGroups, type TaskGroup } from "@/lib/taskGroups";
 import { sessionById } from "@/data/schedule";
 import { site } from "@/data/site";
@@ -20,6 +20,29 @@ const when = (ms: number) =>
   new Date(ms).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: site.tz });
 
 // Online events pay through social tasks (0113); the old live-link "Watch online" tasks are gone.
+
+// What to do on the post (0117), shown on each task as icons with words.
+const ACTIONS: Record<TaskAction, { icon: typeof Heart; label: string }> = {
+  like: { icon: Heart, label: "Like" },
+  comment: { icon: MessageCircle, label: "Comment" },
+  story: { icon: CirclePlus, label: "Story" },
+};
+
+// How social tasks work, once above the tasks (owner, 29 Nov: people couldn't tell what to do).
+function TaskGuide({ ig, story }: { ig: boolean; story: boolean }) {
+  const steps = [
+    ...(ig ? ["Add your Instagram username."] : []),
+    story ? "Open the post, like it, comment and share it to your story." : "Open the link and do the task.",
+    story ? "Upload a screenshot of your story here." : "Upload your screenshot here.",
+    "Stars arrive once the crew check it.",
+  ];
+  return (
+    <div className="task-guide">
+      <b>How to earn</b>
+      <ol>{steps.map((x, i) => <li key={x}><span>{i + 1}</span>{x}</li>)}</ol>
+    </div>
+  );
+}
 
 // `auto`: the social steps send the linked Instagram account themselves (0082), so no username field
 function TaskCard({ task, status, auto }: { task: SocialTask; status?: "pending" | "approved" | "rejected"; auto?: boolean }) {
@@ -65,14 +88,15 @@ function TaskCard({ task, status, auto }: { task: SocialTask; status?: "pending"
   }
 
   const done = status === "approved";
+  const acts = task.actions ?? [];
   return (
     <article className={`task ${done ? "is-done" : ""}`}>
       <div className="task-top">
         <span className={`platform p-${task.platform.toLowerCase()}`}>{task.platform}</span>
-        {task.stars > 0 && <span className="task-stars"><Star size={13} fill="currentColor" /> {task.stars}</span>}
+        {task.stars > 0 && <span className="task-stars"><Star size={13} fill="currentColor" /> +{task.stars}</span>}
       </div>
       <h3>{task.title}</h3>
-      <p>{task.body}</p>
+      {!acts.length && task.body && <p className="task-body">{task.body}</p>}
       {done ? (
         <span className="task-status ok"><Check size={15} /> Done</span>
       ) : status === "pending" ? (
@@ -104,8 +128,16 @@ function TaskCard({ task, status, auto }: { task: SocialTask; status?: "pending"
                 <span>1</span>
                 <a className="btn btn-ghost" href={task.href} target="_blank" rel="noreferrer">{task.cta} <ExternalLink size={14} /></a>
               </li>
+              {acts.length > 0 && (
+                <li>
+                  <span>2</span>
+                  <div className="task-acts">
+                    {acts.map((a) => { const { icon: Icon, label } = ACTIONS[a]; return <span key={a}><Icon size={18} /> {label}</span>; })}
+                  </div>
+                </li>
+              )}
               <li>
-                <span>2</span>
+                <span>{acts.length ? 3 : 2}</span>
                 <button className="btn btn-tint" onClick={() => picker.current?.click()}><ImagePlus size={16} /> Upload screenshot</button>
               </li>
             </ol>
@@ -215,7 +247,7 @@ function IgAccount({ me, locked }: { me: Me; locked: boolean }) {
 function GroupTasks({ g, me, ig }: { g: TaskGroup; me: Me; ig: React.ReactNode }) {
   const steps: SocialTask[] = g.steps.map((x) => ({
     id: x.id, title: x.title, body: x.body, stars: 0, platform: g.platform, href: x.href, cta: x.cta || "Open",
-    verify: "review", proofLabel: "Your username", proofPlaceholder: "@username",
+    verify: "review", proofLabel: "Your username", proofPlaceholder: "@username", actions: x.actions,
   }));
   const done = steps.filter((x) => me.tasks[x.id] === "approved").length;
   const all = done === steps.length;
@@ -224,7 +256,7 @@ function GroupTasks({ g, me, ig }: { g: TaskGroup; me: Me; ig: React.ReactNode }
     <section className={`tasks-section group-task ${all ? "is-done" : ""}`}>
       <div className="section-mini-head">
         <h2>{g.title}</h2>
-        <span className="task-stars"><Star size={13} fill="currentColor" /> {g.stars} for all {steps.length}</span>
+        <span className="task-stars"><Star size={13} fill="currentColor" /> +{g.stars} for all {steps.length}</span>
       </div>
       {g.note && <p className="group-note">{g.note}</p>}
       <div className="group-progress" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done} aria-label="Steps approved">
@@ -244,15 +276,15 @@ function SingleTasks({ list, me, ig }: { list: TaskGroup[]; me: Me; ig: React.Re
     <section className="tasks-section">
       <div className="section-mini-head">
         <h2>Social tasks</h2>
-        <span>One step · send a screenshot</span>
       </div>
+      <TaskGuide ig={list.some((g) => g.platform === "Instagram")} story={list.every((g) => g.steps[0].actions?.length === 3)} />
       {ig}
       <div className="tasks">
         {list.filter((g) => !(g.platform === "Instagram" && needsIg)).map((g) => {
           const x = g.steps[0];
           const task: SocialTask = {
             id: x.id, title: g.title, body: x.body || g.note, stars: g.stars, platform: g.platform,
-            href: x.href, cta: x.cta || "Open", verify: "review", proofLabel: "Your username", proofPlaceholder: "@username",
+            href: x.href, cta: x.cta || "Open", verify: "review", proofLabel: "Your username", proofPlaceholder: "@username", actions: x.actions,
           };
           return <TaskCard key={g.id} task={task} status={me.tasks[x.id]} auto={g.platform === "Instagram"} />;
         })}
