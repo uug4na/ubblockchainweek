@@ -26,31 +26,19 @@ export type SocialTask = {
   title: string;
   body: string;
   stars: number;
-  platform: "Instagram" | "Facebook" | "Threads" | "X" | "Telegram" | "Live";
+  platform: string;   // Instagram, Facebook, Threads, X, Telegram, TikTok, YouTube, Other, or Live (online events)
   href: string;
   cta: string;
   // Every task is proved with a screenshot and paid when a lead approves it ("auto" is no longer used).
   verify: "auto" | "review";
   proofLabel: string;
   proofPlaceholder: string;
+  mn?: { title: string; body: string; cta: string }; // Mongolian copy (seeded steps; the English app ignores it)
 };
 
-// Social tasks as one group (owner, 25 Nov 2026; supabase/migrations/0080_social_group.sql): no stars for a single
-// interaction. Three Instagram steps (0084: follow · like & comment · story), each proved with its own screenshot and approved by the crew; when the last one is
-// approved the person gets SOCIAL_GROUP_STARS once. Step ids = rows in ubbw.tasks (stars 0) = ubbw.social_group().
-export const SOCIAL_GROUP_STARS = 100;
-const IG = "https://www.instagram.com/ubblockchainweek";
-// The post the like / comment / story steps are about (owner, 25 Nov 2026)
-export const SOCIAL_POST = "https://www.instagram.com/reel/DgHIOywB2gd/";
-const step = (id: string, title: string, body: string, cta: string, href = SOCIAL_POST): SocialTask =>
-  ({ id, platform: "Instagram", title, body, href, cta, stars: 0, verify: "review", proofLabel: "Your username", proofPlaceholder: "@username" });
-export const socialTasks: SocialTask[] = [
-  step("follow-instagram", "Follow", "Follow @ubblockchainweek.", "Open Instagram", IG),
-  step("like-comment", "Like & comment", "Like our UBBW reel and leave a comment.", "Open the reel"),
-  step("story-ubbw", "Share in your story", "Share our UBBW reel in your story.", "Open the reel"),
-];
-
-export const taskById = Object.fromEntries(socialTasks.map((t) => [t.id, t]));
+// Social tasks come in groups crew make in staff Social tasks (owner, 29 Nov; 0110, src/lib/taskGroups.ts). Each group's
+// steps are proved with a screenshot; when the crew approve the last one the person gets the group's stars once.
+// (Before: one fixed Instagram group of three steps for 100★, 0080/0084; it is now the first group in the database.)
 
 export type MerchItem = {
   id: string;

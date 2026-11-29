@@ -4,9 +4,9 @@
 // The bookmark on each session saves it to My agenda on Home (owner, 20 Nov).
 // Every event is somewhere else: the place under each title opens a map with directions.
 // Tapping an event opens its sheet (owner, 24 Nov): what, when, where on a map, how far, directions, Save.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bookmark, MapPin, Radio } from "lucide-react";
+import { Bookmark, Flame, MapPin, Radio } from "lucide-react";
 import { days } from "@/data/site";
 import { farText, metres, useEventPlaces } from "@/lib/eventPlaces";
 import { bestSpot, ROUGH_M, type Spot } from "@/lib/geo";
@@ -19,9 +19,16 @@ import { firstNFor, starsFor } from "@/data/rewards";
 export default function AgendaPage() {
   const now = useNow();
   const today = now == null ? null : ubDate(now);
-  const places = useEventPlaces();
+  const places = useEventPlaces(60_000);  // save counts climb (0109)
   const saved = useSaved();
   const saveCount = useSaveCount();
+  // The last number each count showed: a count pops only when it goes up, not when the page first fills in.
+  const seen = useRef(new Map<string, number>());
+  const shown = places ? Object.fromEntries(sessions.map((s) => [s.id, saveCount(s.id, places[s.id]?.saves)])) : null;
+  const shownKey = shown ? JSON.stringify(shown) : "";
+  useEffect(() => {
+    if (shownKey) for (const [id, v] of Object.entries(JSON.parse(shownKey) as Record<string, number>)) seen.current.set(id, v);
+  }, [shownKey]);
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);   // the session whose sheet is open
   // How far each venue is from you (owner, 18 Nov). Only reads the location when it's already allowed: no prompt
@@ -72,7 +79,9 @@ export default function AgendaPage() {
                   const pinned = pl && pl.mode !== "online" && pl.lat != null && pl.lng != null;
                   const where = s.room || pl?.name;
                   const on = saved.ids.includes(s.id);
-                  const n = saveCount(s.id, pl?.saves);
+                  const n = shown?.[s.id] ?? 0;
+                  const was = seen.current.get(s.id);
+                  const up = was !== undefined && n > was;
                   return (
                     <div className={`mini has-save ${live ? "is-live" : ""}`} key={s.id}>
                       <time>{s.start || "TBA"}</time>
@@ -96,13 +105,17 @@ export default function AgendaPage() {
                       </div>
                       <button
                         type="button"
-                        className={`mini-save ${on ? "is-on" : ""}`}
+                        className={`mini-save has-count ${on ? "is-on" : ""}`}
                         aria-pressed={on}
                         aria-label={(on ? `Remove ${s.title} from My agenda` : `Save ${s.title} to My agenda`) + (n >= SAVES_SHOWN_FROM ? ` · ${n} saved` : "")}
                         onClick={() => (saved.signedIn ? saved.toggle(s.id) : router.push("/app/profile"))}
                       >
                         <Bookmark size={20} fill={on ? "currentColor" : "none"} aria-hidden />
-                        {n >= SAVES_SHOWN_FROM && <small className="mini-save-n" aria-hidden>{n}</small>}
+                        {/* the count's space is always kept (an empty slot while loading), so nothing moves when the numbers arrive;
+                            key={n} replays the pop only when it went up; 100+ gets a flame */}
+                        {n >= SAVES_SHOWN_FROM
+                          ? <small className={`mini-save-n ${up ? "is-up" : ""}`} key={n} aria-hidden>{n >= 100 && <Flame size={12} strokeWidth={2.6} />}{n}</small>
+                          : <small className="mini-save-n is-empty" aria-hidden>00</small>}
                       </button>
                     </div>
                   );

@@ -6,7 +6,8 @@ import { Check, Clock, ExternalLink, ImagePlus, ScanLine, Share2, Copy, Star, Ma
 import { AuthPanel } from "@/components/AuthPanel";
 import { RewardsHead } from "@/components/RewardsHead";
 import { api, setMe, useMe, type Me } from "@/lib/me";
-import { socialTasks, DESK_STARS, REFERRAL_STARS, SOCIAL_GROUP_STARS, type SocialTask } from "@/data/rewards";
+import { DESK_STARS, REFERRAL_STARS, type SocialTask } from "@/data/rewards";
+import { useTaskGroups, type TaskGroup } from "@/lib/taskGroups";
 import { sessionById } from "@/data/schedule";
 import { site } from "@/data/site";
 import { page } from "@/lib/base";
@@ -236,18 +237,74 @@ function IgAccount({ me, locked }: { me: Me; locked: boolean }) {
   );
 }
 
+// One social task group (0110): its steps, how many are approved, and the group's stars once all are.
+// Instagram groups need the person's Instagram account first (`ig`: the account form, shown in the first one).
+function GroupTasks({ g, me, ig }: { g: TaskGroup; me: Me; ig: React.ReactNode }) {
+  const steps: SocialTask[] = g.steps.map((x) => ({
+    id: x.id, title: x.title, body: x.body, stars: 0, platform: g.platform, href: x.href, cta: x.cta || "Open",
+    verify: "review", proofLabel: "Your username", proofPlaceholder: "@username",
+  }));
+  const done = steps.filter((x) => me.tasks[x.id] === "approved").length;
+  const all = done === steps.length;
+  const isIg = g.platform === "Instagram";
+  return (
+    <section className={`tasks-section group-task ${all ? "is-done" : ""}`}>
+      <div className="section-mini-head">
+        <h2>{g.title}</h2>
+        <span className="task-stars"><Star size={13} fill="currentColor" /> {g.stars} for all {steps.length}</span>
+      </div>
+      {g.note && <p className="group-note">{g.note}</p>}
+      <div className="group-progress" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done} aria-label="Steps approved">
+        <span style={{ ["--p" as string]: done / steps.length }} />
+      </div>
+      <p className="group-note">{all ? `All done · +${g.stars}★` : `${done} of ${steps.length} approved · a screenshot for each, the crew check`}</p>
+      {isIg && ig}
+      {(!isIg || me.user.igHandle) && <div className="tasks">{steps.map((x) => <TaskCard key={x.id} task={x} status={me.tasks[x.id]} auto={isIg} />)}</div>}
+    </section>
+  );
+}
+
+// Single tasks (owner, 29 Nov; 0110): a "group" with one step, shown as one card with its stars, paid when approved.
+function SingleTasks({ list, me, ig }: { list: TaskGroup[]; me: Me; ig: React.ReactNode }) {
+  const needsIg = list.some((g) => g.platform === "Instagram") && !me.user.igHandle;
+  return (
+    <section className="tasks-section">
+      <div className="section-mini-head">
+        <h2>Social tasks</h2>
+        <span>One step · send a screenshot</span>
+      </div>
+      {ig}
+      <div className="tasks">
+        {list.filter((g) => !(g.platform === "Instagram" && needsIg)).map((g) => {
+          const x = g.steps[0];
+          const task: SocialTask = {
+            id: x.id, title: g.title, body: x.body || g.note, stars: g.stars, platform: g.platform,
+            href: x.href, cta: x.cta || "Open", verify: "review", proofLabel: "Your username", proofPlaceholder: "@username",
+          };
+          return <TaskCard key={g.id} task={task} status={me.tasks[x.id]} auto={g.platform === "Instagram"} />;
+        })}
+      </div>
+    </section>
+  );
+}
+
 function StarsLive() {
   const { status, me } = useMe();
   const watchTasks = useWatchTasks();
+  const groups = useTaskGroups();
   if (status === "loading") return <PageSkeleton />;
   if (status === "out" || !me) return <AuthPanel title="Start earning stars" lead={`Sign up for your Passport and get ${DESK_STARS}★ straight away. Every session and social task adds up.`} />;
 
   const verified = !!me.user.verifiedAt;
   // events already attended (in person or approved online) drop out of the list
   const watch = watchTasks.filter((w) => w.open && !me.attended.includes(w.sessionId));
-  // the social group: four steps, one reward when every step is approved (0080)
-  const stepsDone = socialTasks.filter((t) => me.tasks[t.id] === "approved").length;
-  const groupDone = stepsDone === socialTasks.length;
+  // social tasks (0110): the Instagram account form sits in the first section with an Instagram task, locked once a step is sent
+  const igSteps = groups.filter((g) => g.platform === "Instagram").flatMap((g) => g.steps.map((x) => x.id));
+  const singles = groups.filter((g) => g.steps.length === 1);
+  const multi = groups.filter((g) => g.steps.length > 1);
+  const firstIg = singles.some((g) => g.platform === "Instagram") ? "singles" : multi.find((g) => g.platform === "Instagram")?.id;
+  const igForm = <IgAccount me={me} locked={igSteps.some((id) => me.tasks[id] === "pending" || me.tasks[id] === "approved")} />;
+  const igNote = me.user.igHandle ? null : <p className="group-note">Add your Instagram username above first.</p>;
 
   return (
     <>
@@ -301,18 +358,8 @@ function StarsLive() {
         <div className="tasks">{watch.map((w) => <TaskCard key={w.id} task={asTask(w)} status={me.tasks[w.id]} />)}</div>
       </section>}
 
-      <section className={`tasks-section group-task ${groupDone ? "is-done" : ""}`}>
-        <div className="section-mini-head">
-          <h2>Instagram tasks</h2>
-          <span className="task-stars"><Star size={13} fill="currentColor" /> {SOCIAL_GROUP_STARS} for all {socialTasks.length}</span>
-        </div>
-        <div className="group-progress" role="progressbar" aria-valuemin={0} aria-valuemax={socialTasks.length} aria-valuenow={stepsDone} aria-label="Social tasks done">
-          <span style={{ ["--p" as string]: stepsDone / socialTasks.length }} />
-        </div>
-        <p className="group-note">{groupDone ? `All done · +${SOCIAL_GROUP_STARS}★` : `${stepsDone} of ${socialTasks.length} approved · a screenshot for each, the crew check`}</p>
-        <IgAccount me={me} locked={socialTasks.some((t) => me.tasks[t.id] === "pending" || me.tasks[t.id] === "approved")} />
-        {me.user.igHandle && <div className="tasks">{socialTasks.map((t) => <TaskCard key={t.id} task={t} status={me.tasks[t.id]} auto />)}</div>}
-      </section>
+      {singles.length > 0 && <SingleTasks list={singles} me={me} ig={firstIg === "singles" ? igForm : null} />}
+      {multi.map((g) => <GroupTasks key={g.id} g={g} me={me} ig={g.id === firstIg ? igForm : igNote} />)}
 
       <section className="panel">
         <div className="panel-head"><h2>Recent activity</h2></div>
