@@ -13,7 +13,7 @@ import { bestSpot, ROUGH_M, type Spot } from "@/lib/geo";
 import { PlaceSheet } from "@/components/map/PlaceSheet";
 import { sessions, sessionTime } from "@/data/schedule";
 import { useNow, ubDate } from "@/lib/time";
-import { useSaved } from "@/lib/saved";
+import { SAVES_SHOWN_FROM, useSaveCount, useSaved } from "@/lib/saved";
 import { firstNFor, starsFor } from "@/data/rewards";
 
 export default function AgendaPage() {
@@ -21,6 +21,7 @@ export default function AgendaPage() {
   const today = now == null ? null : ubDate(now);
   const places = useEventPlaces();
   const saved = useSaved();
+  const saveCount = useSaveCount();
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);   // the session whose sheet is open
   // How far each venue is from you (owner, 18 Nov). Only reads the location when it's already allowed: no prompt
@@ -71,6 +72,7 @@ export default function AgendaPage() {
                   const pinned = pl && pl.mode !== "online" && pl.lat != null && pl.lng != null;
                   const where = s.room || pl?.name;
                   const on = saved.ids.includes(s.id);
+                  const n = saveCount(s.id, pl?.saves);
                   return (
                     <div className={`mini has-save ${live ? "is-live" : ""}`} key={s.id}>
                       <time>{s.start || "TBA"}</time>
@@ -96,10 +98,11 @@ export default function AgendaPage() {
                         type="button"
                         className={`mini-save ${on ? "is-on" : ""}`}
                         aria-pressed={on}
-                        aria-label={on ? `Remove ${s.title} from My agenda` : `Save ${s.title} to My agenda`}
+                        aria-label={(on ? `Remove ${s.title} from My agenda` : `Save ${s.title} to My agenda`) + (n >= SAVES_SHOWN_FROM ? ` · ${n} saved` : "")}
                         onClick={() => (saved.signedIn ? saved.toggle(s.id) : router.push("/app/profile"))}
                       >
                         <Bookmark size={20} fill={on ? "currentColor" : "none"} aria-hidden />
+                        {n >= SAVES_SHOWN_FROM && <small className="mini-save-n" aria-hidden>{n}</small>}
                       </button>
                     </div>
                   );
@@ -137,6 +140,7 @@ export default function AgendaPage() {
               where: pl?.mode === "online" ? "Online" : where || "Place to be announced",
               mode: pl?.mode ?? null,
               saved: saved.ids.includes(s.id),
+              saves: saveCount(s.id, pl?.saves),
               onSave: () => (saved.signedIn ? saved.toggle(s.id) : router.push("/app/profile")),
             }}
             onClose={() => setOpen(null)}
