@@ -4,7 +4,7 @@
 // can adjust things before it opens for everyone (src/data/open.ts). Everyone else still sees "Coming soon".
 // The account is kept as a fingerprint of its email (cyrb53, lowercase) so the address isn't in the public code.
 // This only changes what the app shows; the database rules are the same for everyone.
-import { GAMES_PLAYABLE, MERCH_OPEN, STARS_OPEN } from "@/data/open";
+import { CHECKIN_OPEN, GAMES_PLAYABLE, MERCH_OPEN, STARS_OPEN } from "@/data/open";
 import { useMe } from "@/lib/me";
 
 const OWNERS = new Set([5672356717117081]);
@@ -23,12 +23,12 @@ export function fingerprint(str: string) {
 
 export const isOwner = (email?: string | null) => !!email && OWNERS.has(fingerprint(email.trim().toLowerCase()));
 
-export type Open = { stars: boolean; games: boolean; merch: boolean; loading?: boolean };
+export type Open = { stars: boolean; checkin: boolean; games: boolean; merch: boolean; loading?: boolean };
 
 // crew (0094): they can use everything to check it; the database keeps them out of rankings, stats and real spots
 export function openFor(email?: string | null, crew = false): Open {
   const owner = isOwner(email) || crew;
-  return { stars: STARS_OPEN || owner, games: GAMES_PLAYABLE || owner, merch: MERCH_OPEN || owner };
+  return { stars: STARS_OPEN || owner, checkin: CHECKIN_OPEN || owner, games: GAMES_PLAYABLE || owner, merch: MERCH_OPEN || owner };
 }
 
 // What's open for whoever is signed in.
