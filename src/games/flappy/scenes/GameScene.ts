@@ -5,6 +5,7 @@ import { GameConfig } from '../core/GameConfig'
 import { EndlessGameplay } from '../gameplay/EndlessGameplay'
 import { ASSETS } from '../core/Paths'
 import { SPARKY } from '../types'
+import type { DeveeLayout } from '../types'
 
 export class GameScene extends Phaser.Scene {
   private gameplay: EndlessGameplay | null = null
@@ -67,9 +68,12 @@ export class GameScene extends Phaser.Scene {
     if (this.loadFailed) return
 
     try {
+      // UBBW (0111): the run's pipe layout from the server (set by PhaserGame); without one, a local random layout
+      const run = this.game.registry.get('devee') as DeveeLayout | undefined
       this.gameplay = new EndlessGameplay({
         scene: this,
-        seed: String(Math.floor(100000000 + Math.random() * 900000000)),
+        seed: run?.seed ?? String(Math.floor(100000000 + Math.random() * 900000000)),
+        layout: run?.pipes ?? null,
       })
       this.gameplay.create()
       this.game.events.emit('game-ready')

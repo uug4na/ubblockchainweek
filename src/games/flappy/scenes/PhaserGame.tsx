@@ -3,19 +3,22 @@ import Phaser from 'phaser'
 
 import { GameConfig } from '../core/GameConfig'
 import { ASSETS } from '../core/Paths'
-import type { FlappyStats } from '../types'
+import type { DeveeLayout, FlappyStats } from '../types'
 import { GameScene } from './GameScene'
 import { GameOverScene } from './GameOverScene'
 
 // UBBW: the page hears when a run starts and ends, so it can save the run for the crew dashboard.
 type Props = {
+  run?: DeveeLayout | null           // UBBW (0111): the server's pipe layout for this run
   onRunStart?: () => void
   onRunOver?: (stats: FlappyStats) => void
   onExit?: () => void
   children?: ReactNode
 }
 
-export function PhaserGame({ onRunStart, onRunOver, onExit, children }: Props = {}) {
+export function PhaserGame({ run, onRunStart, onRunOver, onExit, children }: Props = {}) {
+  const layout = useRef(run)
+  layout.current = run
   const callbacks = useRef({ onRunStart, onRunOver, onExit })
   callbacks.current = { onRunStart, onRunOver, onExit }
   const gameContainerRef = useRef<HTMLDivElement | null>(null)
@@ -63,6 +66,7 @@ export function PhaserGame({ onRunStart, onRunOver, onExit, children }: Props = 
       },
       callbacks: {
         preBoot: (instance) => {
+          if (layout.current) instance.registry.set('devee', layout.current)
           instance.events.on('game-loading', handleLoading)
           instance.events.on('game-ready', handleReady)
           instance.events.on('game-error', handleError)

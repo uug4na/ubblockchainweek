@@ -12,18 +12,35 @@ export type SeededPipeSpawnData = {
 type SeededPipeGeneratorOptions = {
   seed: string
   sceneHeight: number
+  // UBBW (0111): the server's layout for this run. Pipes beyond it fall back to the seeded random layout.
+  layout?: [number, number][] | null
 }
 
 export class SeededPipeGenerator {
   private readonly seed: string
   private readonly sceneHeight: number
+  private readonly layout: [number, number][] | null
 
-  constructor({ seed, sceneHeight }: SeededPipeGeneratorOptions) {
+  constructor({ seed, sceneHeight, layout }: SeededPipeGeneratorOptions) {
     this.seed = seed
     this.sceneHeight = sceneHeight
+    this.layout = layout ?? null
   }
 
   getPipeSpawnData(index: number): SeededPipeSpawnData {
+    const fixed = this.layout?.[index]
+    if (fixed) {
+      // the same sum as getSafeGapCenterY, with the server's position (0–1000) in place of the random pick
+      const [f, gapSize] = fixed
+      const { min, max } = this.gapRange(gapSize)
+      return {
+        index,
+        spawnX: GameConfig.Pipe.StartX + index * GameConfig.Pipe.Spacing,
+        gapCenterY: Math.round(min + (f / 1000) * (max - min)),
+        gapSize,
+      }
+    }
+
     const rng = new Phaser.Math.RandomDataGenerator([
       `${this.seed}-pipe-${index}`,
     ])
@@ -54,6 +71,15 @@ export class SeededPipeGenerator {
     )
 
     return rng.between(minGapSize, maxGapSize)
+  }
+
+  private gapRange(gapSize: number) {
+    const halfGap = gapSize / 2
+    const tall = this.sceneHeight / GameConfig.Canvas.Height
+    return {
+      min: Math.round(Math.max(GameConfig.Pipe.MinGapCenterY * tall, halfGap + GameConfig.Pipe.CapHeight)),
+      max: Math.round(Math.min(GameConfig.Pipe.MaxGapCenterY * tall, this.sceneHeight - halfGap - GameConfig.Pipe.CapHeight)),
+    }
   }
 
   private getSafeGapCenterY(
