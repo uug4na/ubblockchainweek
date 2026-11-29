@@ -3,9 +3,10 @@
 // Crew-added merch (staff Merch → Add item). Built-in items live in src/data/rewards.ts; these come
 // from the database and are merged into the same `merch` list and `merchById` lookup, so every
 // screen that shows merch (shop, claims, scan, insights) knows them. Loaded once per page load.
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { merch, merchById, OWN, MERCH_COST, type MerchItem } from "@/data/rewards";
 import { api } from "@/lib/me";
+import { lastSeen, remember } from "@/lib/lastSeen";
 import { supabase, supabaseReady } from "@/lib/supa/client";
 
 export type CustomMerch = { id: string; name: string; blurb: string | null; cost: number; photo: string; active: boolean; start: number; by?: string };
@@ -16,6 +17,26 @@ export const photoUrl = (path: string) => (supabaseReady ? supabase().storage.fr
 const hue = (id: string) => { let h = 2166136261; for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0) % 360; };
 
 export type Catalog = { items: CustomMerch[]; hidden?: string[] };
+
+// Fast first paint (owner, 30 Nov): small copies of these photos ship with the app (a new upload gets a new path, so it
+// shows its own photo), and the shop draws the last list this phone saw, or this one, while the fresh list loads.
+const LOCAL_PHOTO: Record<string, string> = {
+  "items/ubbw2026-mousepad.jpg": "/merch/mousepad.webp",
+  "items/ubbw2026-rubik.jpg": "/merch/rubik.webp",
+};
+export const LOCAL_PHOTOS = Object.values(LOCAL_PHOTO);
+const STARTER: Catalog = {
+  items: [
+    { id: "m-mousepad", name: "Mouse pad + sticker", blurb: "UBBW 2026 mouse pad, with a sticker.", cost: 1000, photo: "items/ubbw2026-mousepad.jpg", active: true, start: 20 },
+    { id: "m-rubik", name: "Rubik's cube + sticker", blurb: "UBBW 2026 × Binance Academy cube, with a sticker.", cost: 500, photo: "items/ubbw2026-rubik.jpg", active: true, start: 20 },
+  ],
+};
+let seeded = false;
+function seedCatalog() {
+  if (loaded || seeded) return;
+  seeded = true;
+  applyCatalog(lastSeen<Catalog>("merchcatalog") ?? STARTER);
+}
 
 let loaded = false;
 let pending: Promise<void> | null = null;
@@ -41,7 +62,7 @@ export function applyCatalog(cat: Catalog) {
   for (const c of items) {
     merchById[c.id] = {
       id: c.id, name: c.name, by: OWN, blurb: c.blurb ?? "", cost: c.cost ?? MERCH_COST, stock: c.start ?? 0,
-      hue: hue(c.id), glyph: "bag", photo: { src: photoUrl(c.photo) }, custom: true, active: c.active,
+      hue: hue(c.id), glyph: "bag", photo: { src: LOCAL_PHOTO[c.photo] ?? photoUrl(c.photo) }, custom: true, active: c.active,
     } as ShopItem;
   }
   merch.length = 0;
@@ -53,7 +74,7 @@ export function applyCatalog(cat: Catalog) {
 export function loadCatalog(force = false) {
   if ((loaded && !force) || (pending && !force)) return pending ?? Promise.resolve();
   pending = api<Catalog>("/api/merch/catalog")
-    .then((r) => { loaded = true; applyCatalog(r); })
+    .then((r) => { loaded = true; remember("merchcatalog", r); applyCatalog(r); })
     .catch(() => { /* not migrated yet or offline: built-in items still work */ })
     .finally(() => { pending = null; });
   return pending;
@@ -62,6 +83,7 @@ export function loadCatalog(force = false) {
 // Call in any component that lists merch: it re-renders once crew items arrive.
 export function useMerchCatalog() {
   const [, setV] = useState(version);
+  useLayoutEffect(() => { seedCatalog(); setV(version); }, []); // before paint, after hydration
   useEffect(() => {
     const f = () => setV(version);
     subs.add(f);

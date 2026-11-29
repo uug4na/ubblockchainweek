@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, preload } from "react-dom";
 import { Check, ChevronDown, Code2, Landmark, Mic, QrCode as QrCodeIcon, Star, X } from "lucide-react";
 import { AuthPanel } from "@/components/AuthPanel";
 import { RewardsHead } from "@/components/RewardsHead";
@@ -12,7 +12,8 @@ import { api, setMe, useMe, type Me } from "@/lib/me";
 import { cardQr } from "@/lib/codes";
 import { merch, merchById, OWN, seatGroups, type MerchItem, type Seat, type SeatGroup } from "@/data/rewards";
 import { haptic } from "@/lib/haptics";
-import { useMerchCatalog } from "@/lib/merchCatalog";
+import { LOCAL_PHOTOS, useMerchCatalog } from "@/lib/merchCatalog";
+import { withBase } from "@/lib/base";
 import { useNow } from "@/lib/time";
 import { useRemembered } from "@/lib/useRemembered";
 import { PageSkeleton } from "@/components/Skeleton";
@@ -215,6 +216,8 @@ function Item({ item, left, me, onRedeemed, onOpen, full = false }: { item: Merc
 }
 
 export default function MerchPage() {
+  // Start the photos while sign-in and the list are still loading.
+  for (const src of LOCAL_PHOTOS) preload(withBase(src), { as: "image" });
   useMerchCatalog();
   const { status, me } = useMe();
   const [stock, setStock] = useStock();
