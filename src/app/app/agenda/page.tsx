@@ -6,7 +6,7 @@
 // Tapping an event opens its sheet (owner, 24 Nov): what, when, where on a map, how far, directions, Save.
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bookmark, Flame, MapPin, Radio } from "lucide-react";
+import { Bookmark, Flame, MapPin, Radio, Star } from "lucide-react";
 import { days } from "@/data/site";
 import { farText, metres, useEventPlaces } from "@/lib/eventPlaces";
 import { bestSpot, ROUGH_M, type Spot } from "@/lib/geo";
@@ -87,6 +87,14 @@ export default function AgendaPage() {
                       <time>{s.start || "TBA"}</time>
                       <div>
                         <button type="button" className="mini-open" onClick={() => setOpen(s.id)} aria-haspopup="dialog"><b>{s.title}</b></button>
+                        {/* what taking part pays (owner, 29 Nov): crew's amount when loaded, else the agenda's own, so nothing moves */}
+                        {(() => {
+                          const stars = pl?.stars ?? starsFor(s);
+                          const first = pl?.firstN !== undefined ? pl.firstN : firstNFor(s);
+                          return stars > 0 ? (
+                            <span className="mini-reward"><Star size={13} fill="currentColor" aria-hidden /><b>+{stars}</b>{first ? <em>first {first}</em> : null}</span>
+                          ) : null;
+                        })()}
                         {s.end && <span>{live ? "Now · " : ""}until {s.end}</span>}
                         {pl && (
                           pinned ? (
