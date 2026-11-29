@@ -2742,6 +2742,17 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .rw-bar { margin: -4px 0 0; }
 .rw-actions { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
 .rw-actions .btn { height: 44px; padding: 0 12px; gap: 6px; }
+/* Staff → Social tasks (0110): group cards and the group editor */
+.tg-head { cursor: default; }
+.tg-head:active { opacity: 1; }
+.tg-list { display: grid; gap: 6px; margin: 0; padding: 0 0 0 20px; font-size: 14px; }
+.tg-list li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.tg-list a { display: inline-flex; align-items: center; gap: 4px; color: var(--label); font-weight: 600; }
+.tg-steps { display: grid; gap: 12px; }
+.tg-step { position: relative; display: grid; gap: 10px; margin: 0; padding: 14px; border: 0; border-radius: var(--r); background: var(--fill-2); }
+.tg-step legend { float: left; width: 100%; padding: 0; font-size: 13px; font-weight: 700; color: var(--label-2); }
+.tg-step-x { position: absolute; top: 6px; right: 6px; }
+.tg-one { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--label-2); }
 .rw-actions .rw-end { color: var(--bad, #ff5c7a); }
 .rw-actions:has(.rw-end-yes) { grid-template-columns: 1fr 1fr; }
 .rw-end-yes { background: var(--bad, #ff3b5c); color: #fff; }
@@ -3793,7 +3804,7 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .mini-place svg { flex: none; color: var(--label-2); }
 .mini-place em { font-style: normal; font-weight: 400; color: var(--label-2); white-space: nowrap; }
 .mini-place:hover { background: color-mix(in srgb, var(--fill-2) 100%, #fff 6%); }
-.mini-place.is-static { background: none; padding: 0; cursor: default; font-weight: 400; color: var(--label-2); }
+.mini-place.is-static { background: none; padding: 6px 0; cursor: default; font-weight: 400; color: var(--label-2); }
 .mini > div > .mini-place { display: flex; width: fit-content; }
 .where-sheet { max-width: 560px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
 .where-sheet .sheet-x { z-index: 1000; background: rgba(255,255,255,.92); color: #1c1c1e; }
@@ -3829,7 +3840,7 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .where-actions.is-three { grid-template-columns: 1fr 1fr auto; }
 .where-actions.is-two { grid-template-columns: 1fr auto; }
 .ev-save.is-on { color: var(--label); }
-.ev-save-n { margin-left: 4px; font-weight: 500; color: var(--label-2); }
+.ev-save-n { margin-left: 6px; padding: 2px 8px; border-radius: 5px; background: rgba(255,255,255,.1); color: #fff; font-weight: 700; font-size: .9em; box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
 .where-actions .btn { min-width: 0; }
 @media (max-width: 480px) { .where-actions.is-three { grid-template-columns: 1fr 1fr; } .where-actions.is-three .ev-save { grid-column: 1 / -1; } }  /* phones: Google + Apple Maps side by side, Save full width below */
 
@@ -3984,8 +3995,12 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .mini-save { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -10px -10px 0; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--label-3); cursor: pointer; transition: color .15s, transform .15s; -webkit-tap-highlight-color: transparent; }
 .mini-save:hover { color: var(--label-2); }
 .mini-save.is-on { color: var(--accent); }
-.mini-save:has(.mini-save-n) { gap: 1px; align-content: center; }
-.mini-save-n { font-size: 11px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: var(--label-2); }  /* how many saved it (0107) */
+.mini-save.has-count { gap: 11px; align-content: center; width: 56px; height: 66px; margin-right: -6px; overflow: visible; }  /* fixed size: the row never shifts */
+.mini-save-n { display: inline-flex; align-items: center; gap: 3px; padding: 5px 7px; border-radius: 6px; background: rgba(255,255,255,.1); color: #fff; font-size: 13px; font-weight: 700; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); line-height: 1; font-variant-numeric: tabular-nums; animation: fade-in .3s ease-out; }
+.mini-save-n.is-up { animation: save-pop .45s cubic-bezier(.2, .9, .3, 1.3); }
+.mini-save-n.is-empty { visibility: hidden; animation: none; }
+@keyframes save-pop { from { transform: scale(.6); opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .mini-save-n, .mini-save-n.is-up { animation: none; } }  /* how many saved it (0107) */
 .mini-save:active { transform: scale(.88); }
 .mini-save:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 /* Home: My agenda */

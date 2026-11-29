@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import { Check, X, Inbox, ExternalLink, ImageOff } from "lucide-react";
 import { api } from "@/lib/me";
 import { usePolling } from "@/lib/usePolling";
-import { taskById } from "@/data/rewards";
 import { site } from "@/data/site";
 import { shotUrls } from "@/lib/shots";
 
 type Queue = {
-  pending: { id: string; userId: string; name: string; taskId: string; title?: string; stars?: number; live?: boolean; proof: string; shot: string | null; at: number }[];
+  pending: { id: string; userId: string; name: string; taskId: string; title?: string; stars?: number; live?: boolean; proof: string; shot: string | null; at: number;
+    group?: string | null; groupStars?: number | null; groupSteps?: number; platform?: string | null; href?: string | null }[];  // group: a social task group step (0110)
   reviewedToday: number;
 };
 
@@ -74,17 +74,17 @@ export function ReviewsView() {
       ) : (
         <div className="review-cards">
           {data?.pending.map((p) => {
-            const task = taskById[p.taskId];
-            // watch tasks (online events) come from the database, not from the app's task list
-            const platform = p.live ? "Live" : task?.platform;
-            const link = p.live ? null : proofLink(p.proof, task?.platform);
+            // watch tasks are online events; group steps carry their group, platform and link (0110)
+            const platform = p.live ? "Live" : p.platform ?? "Task";
+            const link = p.live ? null : proofLink(p.proof, p.platform ?? undefined);
             return (
               <article className="review-card" key={p.id}>
                 <div className="task-top">
                   <span className={`platform p-${platform?.toLowerCase()}`}>{platform}</span>
                   <span className="muted small">{ago(p.at)}</span>
                 </div>
-                <h3>{p.title ?? task?.title ?? p.taskId}</h3>
+                <h3>{p.title ?? p.taskId}</h3>
+                {p.group && <p className="muted small">{p.group} · {p.href ? <a href={p.href} target="_blank" rel="noreferrer">open the link <ExternalLink size={12} /></a> : null}{p.href ? " · " : ""}{p.groupSteps === 1 ? `+${p.groupStars}★ when approved` : `+${p.groupStars}★ when every step is approved`}</p>}
                 <p><b>{p.name}</b> <code className="muted">{p.userId}</code></p>
                 {p.shot && urls[p.shot] ? (
                   <a className="review-shot" href={urls[p.shot]} target="_blank" rel="noreferrer" aria-label="Open the screenshot full size">
@@ -96,13 +96,13 @@ export function ReviewsView() {
                 )}
                 {p.proof && (
                   <div className="proof-box">
-                    <span>{p.live ? "Note" : task?.proofLabel ?? "Proof"}</span>
+                    <span>{p.live ? "Note" : p.platform === "Instagram" ? "Their Instagram" : "Username"}</span>
                     {link ? <a href={link} target="_blank" rel="noreferrer">{p.proof} <ExternalLink size={13} /></a> : <b>{p.proof}</b>}
                   </div>
                 )}
                 <div className="decide">
                   <button className="btn btn-lg reject" disabled={working === p.id} onClick={() => decide(p.id, false)}><X size={18} /> Reject</button>
-                  <button className="btn btn-lg approve" disabled={working === p.id} onClick={() => decide(p.id, true)}><Check size={18} /> {p.live ? "Approve: attended" : "Approve"} +{p.stars ?? task?.stars}</button>
+                  <button className="btn btn-lg approve" disabled={working === p.id} onClick={() => decide(p.id, true)}><Check size={18} /> {p.live ? `Approve: attended +${p.stars ?? 0}` : p.group ? (p.groupSteps === 1 ? `Approve +${p.groupStars ?? 0}` : "Approve step") : `Approve +${p.stars ?? 0}`}</button>
                 </div>
               </article>
             );

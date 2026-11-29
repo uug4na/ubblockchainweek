@@ -28,7 +28,7 @@ export const staffNav: Item[] = [
   { href: "/staff/rewards", label: "Rewards", icon: Sparkles, min: "lead" },
   { href: "/staff/games", label: "Games", icon: Dices, min: "lead" },
   { href: "/staff/leaderboard", label: "Leaderboard", icon: Medal, min: "lead" },
-  { href: "/staff/social", label: "Social", icon: Megaphone, min: "lead" },
+  { href: "/staff/social", label: "Social tasks", icon: Megaphone, min: "lead" },
   { href: "/staff/posters", label: "Posters", icon: Printer, min: "lead" },
   { href: "/staff/hack", label: "Hackathon", icon: Trophy, min: "lead" },
   { href: "/staff/research", label: "Research", icon: GraduationCap, min: "lead", also: ["reviewer"] },

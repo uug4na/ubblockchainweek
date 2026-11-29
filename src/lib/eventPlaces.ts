@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/me";
 import { lastSeen, remember } from "@/lib/lastSeen";
+import { forgetSaveCounts } from "@/lib/saved";
 
 // Where each event happens (set by crew in staff Posters). Loaded once per page visit and shared.
 export type EventPlace = { mode: "in_person" | "online" | "both"; name: string | null; lat: number | null; lng: number | null; stars?: number; firstN?: number | null; saves?: number };  // stars: 0071, firstN: 0072, saves: 0107
@@ -14,7 +15,8 @@ const load = () => (cache ??= api<EventPlaces>("/api/rpc/app_event_places")
   .then((p) => { got = p; remember("eventplaces", p); return p; })
   .catch((e) => { cache = null; throw e; }));
 
-export function useEventPlaces() {
+// refreshMs: read again every so often while the page is open (Agenda, so the save counts climb: 0109)
+export function useEventPlaces(refreshMs?: number) {
   // this visit's answer, else the last one this phone saw (places rarely move), while the fresh one loads
   // (read after the first render, not in it: the page is pre-rendered without them, and reading this phone's
   // copy during hydration made React throw #418)
@@ -24,8 +26,13 @@ export function useEventPlaces() {
     const known = got ?? lastSeen<EventPlaces>("eventplaces");
     if (known) setPlaces(known);
     load().then((p) => on && setPlaces(p)).catch(() => on && setPlaces({}));
-    return () => { on = false; };
-  }, []);
+    const timer = refreshMs ? setInterval(() => {
+      if (document.hidden) return;
+      cache = null;
+      load().then((p) => { if (!on) return; forgetSaveCounts(); setPlaces(p); }).catch(() => {});
+    }, refreshMs) : undefined;
+    return () => { on = false; clearInterval(timer); };
+  }, [refreshMs]);
   return places;
 }
 

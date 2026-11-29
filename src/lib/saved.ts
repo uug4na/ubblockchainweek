@@ -58,6 +58,12 @@ export function useSaved() {
   return { ids, toggle, signedIn: !!uid };
 }
 
+// The Agenda re-read the totals (they grow over time, 0109): drop the per-tap numbers so the fresh ones show.
+export function forgetSaveCounts() {
+  if (!counts.size) return;
+  counts.clear(); version++; listeners.forEach((l) => l());
+}
+
 // How many people saved a session: the fresh total after your tap, else the one the Agenda loaded.
 export const SAVES_SHOWN_FROM = 3;  // fewer than this reads as empty, so the number stays hidden
 export function useSaveCount() {
