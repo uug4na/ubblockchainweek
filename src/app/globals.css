@@ -4182,6 +4182,7 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .aco-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
 .aco-success { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; padding: 12px 14px; border-radius: 12px; background: rgba(164, 231, 127, .12); color: var(--lime); }
 .aco-success b { display: block; font-size: 15px; color: #fff; }
+.aco-success.is-pending { background: rgba(255, 255, 255, .08); color: rgba(255, 255, 255, .55); }
 .aco-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
 .aco-sum span { padding: 12px; border-radius: var(--r, 14px); background: var(--fill); }
 .aco-sum b { display: block; font-size: 22px; color: var(--label); font-variant-numeric: tabular-nums; }
