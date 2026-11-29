@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { Check, Clock, ExternalLink, ImagePlus, ScanLine, Share2, Copy, Star, MapPin, Users, Gift, Heart, MessageCircle, CirclePlus } from "lucide-react";
+import { Check, Clock, ExternalLink, ImagePlus, Share2, Copy, Star, Users, Heart, MessageCircle, CirclePlus } from "lucide-react";
 import { AuthPanel } from "@/components/AuthPanel";
 import { RewardsHead } from "@/components/RewardsHead";
 import { api, setMe, useMe, type Me } from "@/lib/me";
 import { DESK_STARS, REFERRAL_STARS, type SocialTask, type TaskAction } from "@/data/rewards";
 import { useTaskGroups, type TaskGroup } from "@/lib/taskGroups";
-import { sessionById } from "@/data/schedule";
 import { site } from "@/data/site";
 import { page } from "@/lib/base";
 import { haptic } from "@/lib/haptics";
@@ -29,11 +27,11 @@ const ACTIONS: Record<TaskAction, { icon: typeof Heart; label: string }> = {
 };
 
 // How social tasks work, once above the tasks (owner, 29 Nov: people couldn't tell what to do).
-function TaskGuide({ ig, story }: { ig: boolean; story: boolean }) {
+function TaskGuide({ story }: { story: boolean }) {
   const steps = [
-    ...(ig ? ["Add your Instagram username."] : []),
     story ? "Open the post, like it, comment and share it to your story." : "Open the link and do the task.",
-    story ? "Upload a screenshot of your story here." : "Upload your screenshot here.",
+    story ? "Upload a screenshot of your story." : "Upload your screenshot.",
+    "Write your social username and send it for review.",
     "Stars arrive once the crew check it.",
   ];
   return (
@@ -44,11 +42,26 @@ function TaskGuide({ ig, story }: { ig: boolean; story: boolean }) {
   );
 }
 
-// `auto`: the social steps send the linked Instagram account themselves (0082), so no username field
-function TaskCard({ task, status, auto }: { task: SocialTask; status?: "pending" | "approved" | "rejected"; auto?: boolean }) {
+// The username comes last, with the screenshot (owner, 30 Nov; 0122): any of these socials. The last one used on this
+// phone is filled in again, else the one on their profile.
+const SOCIALS = ["Instagram", "Facebook", "TikTok", "X"] as const;
+type Social = (typeof SOCIALS)[number];
+const LAST_SOCIAL = "ubbw.task-social.";
+function firstSocial(me: Me): { social: Social; name: string } {
+  try {
+    const x = JSON.parse(localStorage.getItem(LAST_SOCIAL + me.user.id) ?? "null");
+    if (x && SOCIALS.includes(x.social) && typeof x.name === "string") return x;
+  } catch {}
+  const so = me.user.socials ?? {};
+  const ig = me.user.igHandle || so.instagram;
+  return ig ? { social: "Instagram", name: ig } : so.facebook ? { social: "Facebook", name: so.facebook } : so.x ? { social: "X", name: so.x } : { social: "Instagram", name: "" };
+}
+
+function TaskCard({ task, status, me }: { task: SocialTask; status?: "pending" | "approved" | "rejected"; me: Me }) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
-  const [proof, setProof] = useState("");
+  const [social, setSocial] = useState<Social>("Instagram");
+  const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
@@ -58,25 +71,27 @@ function TaskCard({ task, status, auto }: { task: SocialTask; status?: "pending"
   function pick(f: File | undefined) {
     if (!f) return;
     setError("");
+    if (!file) { const x = firstSocial(me); setSocial(x.social); setName(x.name); }
     setFile(f);
     setPreview(URL.createObjectURL(f));
   }
   function clear() {
     setFile(null);
     setPreview("");
-    setProof("");
     setError("");
     if (picker.current) picker.current.value = "";
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!file) return;
+    const who = name.trim();
+    if (!file || !who) return;
     setBusy(true);
     setError("");
     try {
       const shot = await uploadShot(task.id, file);
-      setMe(await api<Me>("/api/me/tasks", { taskId: task.id, proof, shot }));
+      setMe(await api<Me>("/api/me/tasks", { taskId: task.id, proof: `${social}: ${social === "Facebook" || /^@|\//.test(who) ? who : `@${who}`}`, shot }));
+      try { localStorage.setItem(LAST_SOCIAL + me.user.id, JSON.stringify({ social, name: who })); } catch {}
       haptic.success();
       clear();
     } catch (err) {
@@ -115,12 +130,13 @@ function TaskCard({ task, status, auto }: { task: SocialTask; status?: "pending"
                   <button type="button" className="link-btn" onClick={clear} disabled={busy}>Remove</button>
                 </div>
               </div>
-              {!auto && <>
-                <label htmlFor={`proof-${task.id}`}>{task.proofLabel} <i>optional</i></label>
-                <input id={`proof-${task.id}`} value={proof} onChange={(e) => setProof(e.target.value)} placeholder={task.proofPlaceholder} maxLength={200} />
-              </>}
+              <label htmlFor={`proof-${task.id}`}>Your social username</label>
+              <div className="task-socials" role="group" aria-label="Social">
+                {SOCIALS.map((x) => <button key={x} type="button" className={`chip-btn ${social === x ? "is-on" : ""}`} aria-pressed={social === x} disabled={busy} onClick={() => { if (x !== social) { setSocial(x); setName(""); } }}>{x}</button>)}
+              </div>
+              <input id={`proof-${task.id}`} value={name} onChange={(e) => setName(e.target.value)} placeholder={social === "Facebook" ? "Name or profile link" : "@username"} maxLength={150} autoCapitalize="off" autoCorrect="off" spellCheck={false} required />
               {error && <span className="form-error">{error}</span>}
-              <button className="btn btn-tint wide" type="submit" disabled={busy}>{busy ? "Sending…" : "Send for review"}</button>
+              <button className="btn btn-tint wide" type="submit" disabled={busy || !name.trim()}>{busy ? "Sending…" : "Send for review"}</button>
             </form>
           ) : (
             <ol className="task-steps">
@@ -196,62 +212,14 @@ function StarsSoon() {
   );
 }
 
-// Which Instagram account the social steps are done with (owner, 25 Nov; 0082). Required first; the crew check this
-// account against UBBW's followers and the reel's likes and comments. One account per Passport.
-function IgAccount({ me, locked }: { me: Me; locked: boolean }) {
-  const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(me.user.igHandle ? `@${me.user.igHandle}` : "");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const has = !!me.user.igHandle;
-
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      setMe(await api<Me>("/api/rpc/app_set_instagram", { handle: value }));
-      setEditing(false);
-      haptic.success();
-    } catch (err) {
-      setError((err as Error).message);
-      haptic.error();
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (has && !editing)
-    return (
-      <div className="ig-account">
-        <span>Your Instagram <b>@{me.user.igHandle}</b></span>
-        {!locked && <button type="button" className="link-btn" onClick={() => setEditing(true)}>Change</button>}
-      </div>
-    );
-  return (
-    <form className="ig-form" onSubmit={save}>
-      <label htmlFor="ig-handle">Your Instagram username</label>
-      <p>The crew check this account for every step. One account per Passport.</p>
-      <div className="ig-row">
-        <input id="ig-handle" value={value} onChange={(e) => setValue(e.target.value)} placeholder="@username" maxLength={60} autoCapitalize="off" autoCorrect="off" spellCheck={false} required />
-        <button className="btn btn-primary" type="submit" disabled={busy || value.replace(/^@/, "").trim().length === 0}>{busy ? "…" : "Save"}</button>
-      </div>
-      {error && <span className="form-error" role="alert">{error}</span>}
-      {has && <button type="button" className="link-btn" onClick={() => { setEditing(false); setError(""); }}>Cancel</button>}
-    </form>
-  );
-}
-
 // One social task group (0110): its steps, how many are approved, and the group's stars once all are.
-// Instagram groups need the person's Instagram account first (`ig`: the account form, shown in the first one).
-function GroupTasks({ g, me, ig }: { g: TaskGroup; me: Me; ig: React.ReactNode }) {
+function GroupTasks({ g, me }: { g: TaskGroup; me: Me }) {
   const steps: SocialTask[] = g.steps.map((x) => ({
     id: x.id, title: x.title, body: x.body, stars: 0, platform: g.platform, href: x.href, cta: x.cta || "Open",
     verify: "review", proofLabel: "Your username", proofPlaceholder: "@username", actions: x.actions,
   }));
   const done = steps.filter((x) => me.tasks[x.id] === "approved").length;
   const all = done === steps.length;
-  const isIg = g.platform === "Instagram";
   return (
     <section className={`tasks-section group-task ${all ? "is-done" : ""}`}>
       <div className="section-mini-head">
@@ -263,30 +231,29 @@ function GroupTasks({ g, me, ig }: { g: TaskGroup; me: Me; ig: React.ReactNode }
         <span style={{ ["--p" as string]: done / steps.length }} />
       </div>
       <p className="group-note">{all ? `All done · +${g.stars}★` : `${done} of ${steps.length} approved · a screenshot for each, the crew check`}</p>
-      {isIg && ig}
-      {(!isIg || me.user.igHandle) && <div className="tasks">{steps.map((x) => <TaskCard key={x.id} task={x} status={me.tasks[x.id]} auto={isIg} />)}</div>}
+      <div className="tasks">{steps.map((x) => <TaskCard key={x.id} task={x} status={me.tasks[x.id]} me={me} />)}</div>
     </section>
   );
 }
 
 // Single tasks (owner, 29 Nov; 0110): a "group" with one step, shown as one card with its stars, paid when approved.
-function SingleTasks({ list, me, ig }: { list: TaskGroup[]; me: Me; ig: React.ReactNode }) {
-  const needsIg = list.some((g) => g.platform === "Instagram") && !me.user.igHandle;
+function SingleTasks({ list, me }: { list: TaskGroup[]; me: Me }) {
+  const total = list.reduce((n, g) => n + g.stars, 0);
   return (
     <section className="tasks-section">
       <div className="section-mini-head">
         <h2>Social tasks</h2>
+        <span className="task-stars"><Star size={13} fill="currentColor" /> +{total}</span>
       </div>
-      <TaskGuide ig={list.some((g) => g.platform === "Instagram")} story={list.every((g) => g.steps[0].actions?.length === 3)} />
-      {ig}
+      <TaskGuide story={list.every((g) => g.steps[0].actions?.length === 3)} />
       <div className="tasks">
-        {list.filter((g) => !(g.platform === "Instagram" && needsIg)).map((g) => {
+        {list.map((g) => {
           const x = g.steps[0];
           const task: SocialTask = {
             id: x.id, title: g.title, body: x.body || g.note, stars: g.stars, platform: g.platform,
             href: x.href, cta: x.cta || "Open", verify: "review", proofLabel: "Your username", proofPlaceholder: "@username", actions: x.actions,
           };
-          return <TaskCard key={g.id} task={task} status={me.tasks[x.id]} auto={g.platform === "Instagram"} />;
+          return <TaskCard key={g.id} task={task} status={me.tasks[x.id]} me={me} />;
         })}
       </div>
     </section>
@@ -295,19 +262,12 @@ function SingleTasks({ list, me, ig }: { list: TaskGroup[]; me: Me; ig: React.Re
 
 function StarsLive() {
   const { status, me } = useMe();
-  const open = useOpen();
   const groups = useTaskGroups();
   if (status === "loading") return <PageSkeleton />;
   if (status === "out" || !me) return <AuthPanel title="Start earning stars" lead={`Sign up for your Passport and get ${DESK_STARS}★ straight away. Every session and social task adds up.`} />;
 
-  const verified = !!me.user.verifiedAt;
-  // social tasks (0110): the Instagram account form sits in the first section with an Instagram task, locked once a step is sent
-  const igSteps = groups.filter((g) => g.platform === "Instagram").flatMap((g) => g.steps.map((x) => x.id));
   const singles = groups.filter((g) => g.steps.length === 1);
   const multi = groups.filter((g) => g.steps.length > 1);
-  const firstIg = singles.some((g) => g.platform === "Instagram") ? "singles" : multi.find((g) => g.platform === "Instagram")?.id;
-  const igForm = <IgAccount me={me} locked={igSteps.some((id) => me.tasks[id] === "pending" || me.tasks[id] === "approved")} />;
-  const igNote = me.user.igHandle ? null : <p className="group-note">Add your Instagram username above first.</p>;
 
   return (
     <>
@@ -315,49 +275,10 @@ function StarsLive() {
       <h1 className="app-h1">Earn stars.</h1>
       <RewardsHead balance={me.balance} />
 
+      {singles.length > 0 && <SingleTasks list={singles} me={me} />}
+      {multi.map((g) => <GroupTasks key={g.id} g={g} me={me} />)}
+
       <Invite me={me} />
-
-      <section className="panel">
-        <div className="panel-head"><h2>At the venue</h2></div>
-        <div className="earn-rows">
-          <div className={`earn-row ${verified ? "is-done" : ""}`}>
-            <MapPin size={20} />
-            <div>
-              <b>Registration</b>
-              <span>{verified ? `Done · ${when(me.user.verifiedAt!)}` : "Paid when you sign up"}</span>
-            </div>
-            {verified ? <Check size={20} className="earn-tick" /> : <span className="task-stars"><Star size={13} fill="currentColor" /> {DESK_STARS}</span>}
-          </div>
-          {open.checkin && <>
-          <div className="earn-row">
-            <ScanLine size={20} />
-            <div>
-              <b>Session posters</b>
-              <span>20–100★ each session</span>
-            </div>
-            <Link href="/app/scan" className="btn btn-primary">Scan</Link>
-          </div>
-          <div className="earn-row">
-            <Gift size={20} />
-            <div>
-              <b>Reward QRs</b>
-              <span>Booth QRs, once each</span>
-            </div>
-            <Link href="/app/scan" className="btn btn-ghost">Scan</Link>
-          </div>
-          </>}
-        </div>
-        {me.attended.length > 0 && (
-          <div className="attended">
-            <small>{me.attended.length} checked in</small>
-            {me.attended.map((id) => <span key={id}>{sessionById[id]?.title ?? id}</span>)}
-          </div>
-        )}
-      </section>
-
-
-      {singles.length > 0 && <SingleTasks list={singles} me={me} ig={firstIg === "singles" ? igForm : null} />}
-      {multi.map((g) => <GroupTasks key={g.id} g={g} me={me} ig={g.id === firstIg ? igForm : igNote} />)}
 
       <section className="panel">
         <div className="panel-head"><h2>Recent activity</h2></div>

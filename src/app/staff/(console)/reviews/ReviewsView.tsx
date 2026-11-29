@@ -20,6 +20,15 @@ const ago = (ms: number) => {
 const isUrl = (s: string) => /^https?:\/\//i.test(s);
 // A bare @handle opens that profile on the task's platform.
 function proofLink(proof: string, platform?: string) {
+  const m = proof.match(/^(Instagram|Facebook|TikTok|X):\s*(.+)$/);   // 0122: the social they chose
+  if (m) {
+    const name = m[2].trim();
+    if (isUrl(name)) return name;
+    const u = name.replace(/^@/, "");
+    if (/^[\w.-]+\.com\//i.test(u)) return `https://${u}`;
+    if (!/^[\w.-]+$/.test(u)) return m[1] === "Facebook" ? `https://www.facebook.com/search/people/?q=${encodeURIComponent(u)}` : null;
+    return m[1] === "Instagram" ? `https://instagram.com/${u}` : m[1] === "Facebook" ? `https://facebook.com/${u}` : m[1] === "TikTok" ? `https://www.tiktok.com/@${u}` : `https://x.com/${u}`;
+  }
   if (isUrl(proof)) return proof;
   const h = proof.replace(/^@/, "");
   if (!/^[\w.]+$/.test(h)) return null;
@@ -96,7 +105,7 @@ export function ReviewsView() {
                 )}
                 {p.proof && (
                   <div className="proof-box">
-                    <span>{p.live ? "Note" : p.platform === "Instagram" ? "Their Instagram" : "Username"}</span>
+                    <span>{p.live ? "Note" : p.group ? "Their account" : "Username"}</span>
                     {link ? <a href={link} target="_blank" rel="noreferrer">{p.proof} <ExternalLink size={13} /></a> : <b>{p.proof}</b>}
                   </div>
                 )}
