@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { SAVES_SHOWN_FROM } from "@/lib/saved";
 import { Bookmark, Clock, Languages, LocateFixed, MapPin, MessageSquareText, Mic, Navigation, Radio, Star, X } from "lucide-react";
 import type { Circle, Map as LMap, Marker } from "leaflet";
 import { brandMap, brandPin, ringStyle } from "@/components/map/brandMap";
@@ -18,6 +19,7 @@ export type EventInfo = {
   topic: string; speakers: string[];   // the sheet's Сэдэв and Илтгэгч (schedule.ts), may be empty
   where: string; mode: "in_person" | "online" | "both" | null;
   saved: boolean; onSave: () => void;
+  saves?: number;                       // how many people saved it (0107); shown from SAVES_SHOWN_FROM
 };
 
 // The event sheet: map of the place (when it's pinned), what the event is, when, where, how far you are,
@@ -142,6 +144,7 @@ export function PlaceSheet({ title, event, place, onClose, onSpot }: { title: st
             )}
             <button type="button" className={`btn btn-ghost ev-save ${event.saved ? "is-on" : ""}`} aria-pressed={event.saved} onClick={event.onSave}>
               <Bookmark size={16} fill={event.saved ? "currentColor" : "none"} aria-hidden /> {event.saved ? "Saved" : "Save"}
+              {(event.saves ?? 0) >= SAVES_SHOWN_FROM && <span className="ev-save-n">· {event.saves} people</span>}
             </button>
           </div>
         </div>

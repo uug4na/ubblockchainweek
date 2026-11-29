@@ -3829,6 +3829,7 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .where-actions.is-three { grid-template-columns: 1fr 1fr auto; }
 .where-actions.is-two { grid-template-columns: 1fr auto; }
 .ev-save.is-on { color: var(--label); }
+.ev-save-n { margin-left: 4px; font-weight: 500; color: var(--label-2); }
 .where-actions .btn { min-width: 0; }
 @media (max-width: 480px) { .where-actions.is-three { grid-template-columns: 1fr 1fr; } .where-actions.is-three .ev-save { grid-column: 1 / -1; } }  /* phones: Google + Apple Maps side by side, Save full width below */
 
@@ -3983,6 +3984,8 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .mini-save { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -10px -10px 0; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--label-3); cursor: pointer; transition: color .15s, transform .15s; -webkit-tap-highlight-color: transparent; }
 .mini-save:hover { color: var(--label-2); }
 .mini-save.is-on { color: var(--accent); }
+.mini-save:has(.mini-save-n) { gap: 1px; align-content: center; }
+.mini-save-n { font-size: 11px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: var(--label-2); }  /* how many saved it (0107) */
 .mini-save:active { transform: scale(.88); }
 .mini-save:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 /* Home: My agenda */
