@@ -20,6 +20,7 @@ export type EventInfo = {
   where: string; mode: "in_person" | "online" | "both" | null;
   saved: boolean; onSave: () => void;
   saves?: number;                       // how many people saved it (0107); shown from SAVES_SHOWN_FROM
+  social?: boolean;                     // online event: its stars come through a social task (0113)
 };
 
 // The event sheet: map of the place (when it's pinned), what the event is, when, where, how far you are,
@@ -119,7 +120,7 @@ export function PlaceSheet({ title, event, place, onClose, onSpot }: { title: st
               </span>
             </li>
             <li><Languages size={16} aria-hidden /><span>{event.lang === "EN/MN" ? "English and Mongolian" : event.lang === "MN" ? "Mongolian" : "English"}</span></li>
-            <li><Star size={16} aria-hidden /><span>{event.stars} stars for checking in{event.firstN ? ` · first ${event.firstN} people` : ""}</span></li>
+            <li><Star size={16} aria-hidden /><span>{event.social ? "Stars come through a social task on the Stars page" : <>{event.stars} stars for checking in{event.firstN ? ` · first ${event.firstN} people` : ""}</>}</span></li>
           </ul>
           {place && far != null && acc > ROUGH_M && (
             <p className="where-rough">

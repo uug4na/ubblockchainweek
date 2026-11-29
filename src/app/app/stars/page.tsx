@@ -14,39 +14,12 @@ import { page } from "@/lib/base";
 import { haptic } from "@/lib/haptics";
 import { uploadShot } from "@/lib/shots";
 import { useOpen } from "@/lib/open";
-import { useRemembered } from "@/lib/useRemembered";
 import { PageSkeleton } from "@/components/Skeleton";
 
 const when = (ms: number) =>
   new Date(ms).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: site.tz });
 
-// Online events: crew paste the live link in staff Posters and it shows up here as a task.
-// A screenshot of the live, checked by a lead, counts as attending the event.
-type WatchTask = { id: string; sessionId: string; title: string; stars: number; url: string; startsAt: number; endsAt: number; open: boolean };
-const hm = (ms: number) => new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: site.tz });
-const asTask = (w: WatchTask): SocialTask => ({
-  id: w.id,
-  title: w.title,
-  body: `${when(w.startsAt)}–${hm(w.endsAt)} · Watch the live and send a screenshot of it. Counts as attending.`,
-  stars: w.stars,
-  platform: "Live",
-  href: w.url,
-  cta: "Open live",
-  verify: "review",
-  proofLabel: "Note",
-  proofPlaceholder: "Anything the crew should know",
-});
-
-function useWatchTasks() {
-  const [saved, setList] = useRemembered<WatchTask[]>("watchtasks");
-  const list = saved ?? [];
-  useEffect(() => {
-    let on = true;
-    api<WatchTask[]>("/api/rpc/app_watch_tasks").then((d) => on && setList(Array.isArray(d) ? d : [])).catch(() => {});
-    return () => { on = false; };
-  }, [setList]);
-  return list;
-}
+// Online events pay through social tasks (0113); the old live-link "Watch online" tasks are gone.
 
 // `auto`: the social steps send the linked Instagram account themselves (0082), so no username field
 function TaskCard({ task, status, auto }: { task: SocialTask; status?: "pending" | "approved" | "rejected"; auto?: boolean }) {
@@ -290,14 +263,11 @@ function SingleTasks({ list, me, ig }: { list: TaskGroup[]; me: Me; ig: React.Re
 
 function StarsLive() {
   const { status, me } = useMe();
-  const watchTasks = useWatchTasks();
   const groups = useTaskGroups();
   if (status === "loading") return <PageSkeleton />;
   if (status === "out" || !me) return <AuthPanel title="Start earning stars" lead={`Sign up for your Passport and get ${DESK_STARS}★ straight away. Every session and social task adds up.`} />;
 
   const verified = !!me.user.verifiedAt;
-  // events already attended (in person or approved online) drop out of the list
-  const watch = watchTasks.filter((w) => w.open && !me.attended.includes(w.sessionId));
   // social tasks (0110): the Instagram account form sits in the first section with an Instagram task, locked once a step is sent
   const igSteps = groups.filter((g) => g.platform === "Instagram").flatMap((g) => g.steps.map((x) => x.id));
   const singles = groups.filter((g) => g.steps.length === 1);
@@ -350,13 +320,6 @@ function StarsLive() {
         )}
       </section>
 
-      {watch.length > 0 && <section className="tasks-section">
-        <div className="section-mini-head">
-          <h2>Watch online</h2>
-          <span>Screenshot · crew checks</span>
-        </div>
-        <div className="tasks">{watch.map((w) => <TaskCard key={w.id} task={asTask(w)} status={me.tasks[w.id]} />)}</div>
-      </section>}
 
       {singles.length > 0 && <SingleTasks list={singles} me={me} ig={firstIg === "singles" ? igForm : null} />}
       {multi.map((g) => <GroupTasks key={g.id} g={g} me={me} ig={g.id === firstIg ? igForm : igNote} />)}
