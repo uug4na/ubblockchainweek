@@ -169,8 +169,8 @@ export default function AppHome() {
                 <div>
                   <b>{s.title}</b>
                   <span>
-                    {s.room ? `${s.room} · ` : ""}
-                    {me?.attended.includes(s.id) ? "checked in" : <Link href="/app/scan" className="inline-link">scan the poster for {starsFor(s)} stars</Link>}
+                    {s.room}{s.room && (starsFor(s) > 0 || me?.attended.includes(s.id)) ? " · " : ""}
+                    {me?.attended.includes(s.id) ? "checked in" : starsFor(s) > 0 && <Link href="/app/scan" className="inline-link">scan the poster for {starsFor(s)} stars</Link>}
                   </span>
                 </div>
               </div>
@@ -194,7 +194,7 @@ export default function AppHome() {
                     <b>{s.title}</b>
                     <span>
                       {isLive ? "Now" : dayLabel(s.day)}{where ? ` · ${where}` : ""}
-                      {isLive && !me?.attended.includes(s.id) && <> · <Link href="/app/scan" className="inline-link">scan for {starsFor(s)} stars</Link></>}
+                      {isLive && starsFor(s) > 0 && !me?.attended.includes(s.id) && <> · <Link href="/app/scan" className="inline-link">scan for {starsFor(s)} stars</Link></>}
                       {me?.attended.includes(s.id) && " · checked in"}
                     </span>
                   </div>

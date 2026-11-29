@@ -120,7 +120,7 @@ export function PlaceSheet({ title, event, place, onClose, onSpot }: { title: st
               </span>
             </li>
             <li><Languages size={16} aria-hidden /><span>{event.lang === "EN/MN" ? "English and Mongolian" : event.lang === "MN" ? "Mongolian" : "English"}</span></li>
-            <li><Star size={16} aria-hidden /><span>{event.social ? "Stars come through a social task on the Stars page" : <>{event.stars} stars for checking in{event.firstN ? ` · first ${event.firstN} people` : ""}</>}</span></li>
+            {(event.social || event.stars > 0) && <li><Star size={16} aria-hidden /><span>{event.social ? "Stars come through a social task on the Stars page" : <>{event.stars} stars for checking in{event.firstN ? ` · first ${event.firstN} people` : ""}</>}</span></li>}
           </ul>
           {place && far != null && acc > ROUGH_M && (
             <p className="where-rough">

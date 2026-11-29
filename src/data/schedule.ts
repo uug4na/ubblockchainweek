@@ -116,13 +116,20 @@ export const sessions: Session[] = [
     ["Ж.Амарзаяа, Гүйцэтгэх захирал, Айдакс бирж"], `Блокчэйн дээрх бодит хөрөнгийн тухай Айдакс биржийн Ж.Амарзаяа ярина. ${ama}`),
   add("e4", "2026-12-04", "20:10", "21:00", "Inside UB Blockchain Week #5", "Ecosystem", "Talk", "TenGer TV", "UBBW 2026: Юу болов? Ирэх жил хүртэл баяртай.", [],
     `${inside} Сүүлийн дугаар: UBBW 2026 юу болов? Ирэх жил хүртэл баяртай.`),
+
+  // Sat 5 Dec: ХӨРӨНГӨ ОРУУЛАГЧ ҮНДЭСТЭН at Blue Sky Tower (final poster + team sheet). No end time given for h1 and h3.
+  add("h1", "2026-12-05", "11:00", "", "TenGer Demo Show: Хөрөнгө оруулагч үндэстэн", "Ecosystem", "Talk", "Blue Sky Tower", "Хөрөнгө оруулагч үндэстэн", [],
+    "«Хөрөнгө оруулагч үндэстэн» арга хэмжээний TenGer Demo Show, Blue Sky Tower-т."),
+  add("h2", "2026-12-05", "14:00", "14:30", "Шагнал гардуулах ёслол: UB Blockchain Week 2026", "Social", "Social", "Blue Sky Tower", "UB Blockchain Week 2026", [],
+    "Хакатон болон эрдэм шинжилгээний хурлын шагналыг Blue Sky Tower-т гардуулна."),
+  add("h3", "2026-12-05", "15:00", "", "Launchpad Meetup Ulaanbaatar Volume 2", "Culture & Community", "Social", "Blue Sky Tower", "Ulaanbaatar · Volume 2", [],
+    "Launchpad Meetup Ulaanbaatar-ын хоёр дахь уулзалт, Blue Sky Tower-т."),
 ];
 
 export function sessionTime(s: Pick<Session, "day" | "start" | "end">) {
-  return {
-    start: new Date(`${s.day}T${s.start}:00+08:00`).getTime(),
-    end: new Date(`${s.day}T${s.end}:00+08:00`).getTime(),
-  };
+  const start = new Date(`${s.day}T${s.start}:00+08:00`).getTime();
+  // no end time given: counts as 3 hours (for "now" and "next" only, never shown)
+  return { start, end: s.start && !s.end ? start + 3 * 3600e3 : new Date(`${s.day}T${s.end}:00+08:00`).getTime() };
 }
 
 export const sessionById = Object.fromEntries(sessions.map((s) => [s.id, s]));
