@@ -58,7 +58,9 @@ function EventControls({ p, title, radius, onData }: { p: Poster; title: string;
   const [liveOpen, setLiveOpen] = useState(false);
   const [url, setUrl] = useState(p.liveUrl ?? "");
   useEffect(() => setUrl(p.liveUrl ?? ""), [p.liveUrl]);
-  const showLive = p.mode !== "in_person" || !!p.liveUrl || liveOpen;
+  // 0113: online events pay through Social tasks now, so the live link (which only made a Watch live task) is hidden
+  const LIVE_TASKS = false;
+  const showLive = LIVE_TASKS && (p.mode !== "in_person" || !!p.liveUrl || liveOpen);
 
   return (
     <div className="ev-ctl no-print">
@@ -106,7 +108,7 @@ function EventControls({ p, title, radius, onData }: { p: Poster; title: string;
             <RefreshCw size={14} /> {sure === "reset" ? "Tap again: old QR stops working" : "New QR"}
           </button>
         )}
-        {!showLive && (
+        {LIVE_TASKS && !showLive && (
           <button type="button" className="link-btn" onClick={() => setLiveOpen(true)}><Radio size={14} /> Add live link</button>
         )}
       </div>

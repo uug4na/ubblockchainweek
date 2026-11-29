@@ -5,6 +5,7 @@
 // Every event is somewhere else: the place under each title opens a map with directions.
 // Tapping an event opens its sheet (owner, 24 Nov): what, when, where on a map, how far, directions, Save.
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bookmark, Flame, MapPin, Radio, Star } from "lucide-react";
 import { days } from "@/data/site";
@@ -89,6 +90,10 @@ export default function AgendaPage() {
                         <button type="button" className="mini-open" onClick={() => setOpen(s.id)} aria-haspopup="dialog"><b>{s.title}</b></button>
                         {/* what taking part pays (owner, 29 Nov): crew's amount when loaded, else the agenda's own, so nothing moves */}
                         {(() => {
+                          // online events pay through a social task crew make (owner, 29 Nov; 0113). Before the places load,
+                          // the TenGer panels and Inside UB Blockchain Week are the online ones, so the chip doesn't change
+                          const online = pl ? pl.mode === "online" : /^(TenGer Panel|Inside UB Blockchain Week)/.test(s.title);
+                          if (online) return <Link href="/app/stars" className="mini-reward is-task"><Star size={13} fill="currentColor" aria-hidden /><b>{"Social task"}</b></Link>;
                           const stars = pl?.stars ?? starsFor(s);
                           const first = pl?.firstN !== undefined ? pl.firstN : firstNFor(s);
                           return stars > 0 ? (
@@ -154,6 +159,7 @@ export default function AgendaPage() {
               live: now != null && !!s.start && t.start <= now && now < t.end,
               lang: s.lang,
               stars: pl?.stars ?? starsFor(s),
+              social: (pl ? pl.mode === "online" : /^(TenGer Panel|Inside UB Blockchain Week)/.test(s.title)),
               firstN: pl?.firstN !== undefined ? pl.firstN : firstNFor(s),
               about: s.about,
               topic: s.description,
