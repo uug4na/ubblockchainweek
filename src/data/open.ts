@@ -5,7 +5,7 @@
 // Owner, 2026-11-30: tasks are open (Earn page). The database has its own locks: config paused, and tasks_open for the tasks (0121).
 export const STARS_OPEN = true;
 export const GAMES_PLAYABLE = false;
-export const MERCH_OPEN = false;
+export const MERCH_OPEN = true; // owner, 2026-11-30: Spend is open (database: spend_open, 0123)
 // Owner, 2026-11-17: the Add to Apple Wallet button is hidden until there's an Apple Developer account
 // (Pass Type ID certificate as Supabase secrets, see supabase/functions/wallet-pass/README.md). Set true to show it.
 export const WALLET_OPEN = false;
