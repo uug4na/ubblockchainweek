@@ -295,6 +295,7 @@ function SingleTasks({ list, me, ig }: { list: TaskGroup[]; me: Me; ig: React.Re
 
 function StarsLive() {
   const { status, me } = useMe();
+  const open = useOpen();
   const groups = useTaskGroups();
   if (status === "loading") return <PageSkeleton />;
   if (status === "out" || !me) return <AuthPanel title="Start earning stars" lead={`Sign up for your Passport and get ${DESK_STARS}★ straight away. Every session and social task adds up.`} />;
@@ -327,6 +328,7 @@ function StarsLive() {
             </div>
             {verified ? <Check size={20} className="earn-tick" /> : <span className="task-stars"><Star size={13} fill="currentColor" /> {DESK_STARS}</span>}
           </div>
+          {open.checkin && <>
           <div className="earn-row">
             <ScanLine size={20} />
             <div>
@@ -343,6 +345,7 @@ function StarsLive() {
             </div>
             <Link href="/app/scan" className="btn btn-ghost">Scan</Link>
           </div>
+          </>}
         </div>
         {me.attended.length > 0 && (
           <div className="attended">
