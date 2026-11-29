@@ -3875,6 +3875,7 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .pwheel-mark.is-word img { width: auto; height: 18px; }
 .pwheel-text { display: grid; gap: 2px; min-width: 0; }
 .pwheel-text b { font-size: 14px; line-height: 1.15; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pwheel-card[aria-label="EZ Ediin Zasag"] .pwheel-text b { white-space: normal; }  /* full name on two lines, never cut (owner, 30 Nov) */
 .pwheel-tag { justify-self: start; max-width: 100%; padding: 2px 6px; border-radius: var(--r); background: color-mix(in srgb, var(--label) 12%, transparent);
   font-size: 11px; line-height: 1.25; color: var(--label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }  /* Host / Powered by / Media partner / Partner, right above the name */
 /* card background (dot texture + wash) strength by importance (owner, 18 Nov): Powered by and Host full,
@@ -4222,17 +4223,6 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .group-progress span { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: inherit; background: var(--label); transition: width .3s var(--ease-out, ease-out); }
 .group-note { margin: 0 0 10px; font-size: 13px; color: var(--label-2); }
 
-/* Social tasks: the linked Instagram account (0082) */
-.ig-account { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--fill-2, rgba(120, 120, 128, .12)); font-size: 14px; color: var(--label-2); }
-.ig-account b { color: var(--label); }
-.ig-form { display: grid; gap: 6px; margin: 0 0 12px; padding: 14px; border-radius: 14px; background: var(--fill-2, rgba(120, 120, 128, .12)); }
-.ig-form label { font-size: 15px; font-weight: 600; color: var(--label); }
-.ig-form p { margin: 0 0 4px; font-size: 13px; color: var(--label-2); }
-.ig-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.ig-row input { min-width: 0; }
-.ig-form .link-btn { justify-self: start; }
-.ig-row input { height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--cell, #fff); color: var(--label); font: inherit; font-size: 16px; }
-.ig-row input:focus { outline: none; box-shadow: 0 0 0 2px var(--accent, var(--label)); }
 
 /* Social tasks: guide, what to do on each post, and the star reward (owner, 29 Nov; 0117) */
 .task-guide { margin: 0 0 12px; padding: 14px; border-radius: var(--r); background: var(--fill-2); font-size: 14px; color: var(--label-2); }
@@ -4241,11 +4231,12 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .task-guide li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; line-height: 1.45; }
 .task-guide li > span { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-size: 12px; font-weight: 700; color: var(--label); background: var(--fill); }
 .task > p.task-body { display: block; }
+.task-proof > .task-socials { display: flex; flex-wrap: wrap; gap: 6px; }
 .task-acts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; min-height: 36px; align-items: center; }
 .task-acts > span { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--label); white-space: nowrap; }
 .task-acts svg { flex: none; }
 @media (max-width: 360px) { .task-acts { gap: 4px; } .task-acts > span { gap: 4px; font-size: 12px; } .task-acts svg { width: 15px; height: 15px; } }
-.task .task-stars, .group-task .section-mini-head .task-stars { padding: 4px 10px; border-radius: 6px; background: color-mix(in srgb, var(--star-text) 16%, transparent); color: var(--star-text); font-size: 15px; font-weight: 700; }
+.task .task-stars, .tasks-section .section-mini-head .task-stars { padding: 4px 10px; border-radius: 6px; background: color-mix(in srgb, var(--star-text) 16%, transparent); color: var(--star-text); font-size: 15px; font-weight: 700; }
 
 /* Predictions, Polymarket-style (owner, 25 Nov): green = Higher / Yes, red = Lower / No */
 .pms { display: grid; gap: 12px; }
