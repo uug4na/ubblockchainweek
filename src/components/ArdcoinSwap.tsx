@@ -4,7 +4,7 @@
 // person, first 100 (ardcoin_stock). Attendees fill in their name and the phone number registered in the ARD app (no ACO address since 0083); ARD send the coins 7 days
 // after the swap. Separate from the one merch swap.
 import { useEffect, useRef, useState } from "react";
-import { Check, CircleCheck, Star } from "lucide-react";
+import { Check, Clock, Star } from "lucide-react";
 import { ArdcoinMark } from "@/components/PartnerMarks";
 import { api, setMe, type Me } from "@/lib/me";
 import { haptic } from "@/lib/haptics";
@@ -80,9 +80,9 @@ export function ArdcoinSwap({ me }: { me: Me }) {
 
       {mine ? (
         // one line (owner, 25 Nov): no second block, no details
-        <div className="aco-success" role="status">
-          {mine.status === "sent" ? <Check size={20} /> : <CircleCheck size={20} />}
-          <b>{mine.status === "sent" ? "ARD sent your ARDCoin." : "Swapped. ARD send it 7 days later."}</b>
+        <div className={`aco-success ${mine.status === "sent" ? "" : "is-pending"}`} role="status">
+          {mine.status === "sent" ? <Check size={20} /> : <Clock size={20} />}
+          <b>{mine.status === "sent" ? "ARD sent your ARDCoin." : "Pending"}</b>
         </div>
       ) : form ? (
         <form className="aco-form" onSubmit={swap}>
