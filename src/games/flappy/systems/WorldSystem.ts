@@ -8,6 +8,7 @@ import { PipePair } from '../prefabs/PipePair'
 type WorldSystemOptions = {
   scene: Phaser.Scene
   seed: string
+  layout?: [number, number][] | null
   isRunning: () => boolean
   getPlayerX: () => number
   canScorePlayer: () => boolean
@@ -35,6 +36,7 @@ export class WorldSystem {
     this.pipeGenerator = new SeededPipeGenerator({
       seed: options.seed,
       sceneHeight: options.scene.scale.height,
+      layout: options.layout,
     })
   }
 

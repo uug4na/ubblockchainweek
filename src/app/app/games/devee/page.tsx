@@ -8,7 +8,7 @@ import { ArrowLeft, X } from "lucide-react";
 import { AuthPanel } from "@/components/AuthPanel";
 import { api, setMe, useMe, type Me } from "@/lib/me";
 import { withBase } from "@/lib/base";
-import type { FlappyStats } from "@/games/flappy/types";
+import type { DeveeLayout, FlappyStats } from "@/games/flappy/types";
 import { PageSkeleton } from "@/components/Skeleton";
 
 // Devee: Ardcoin's flappy-bird game (github.com/batotgon602/FlappyBird), played full screen. Phaser needs the
@@ -19,7 +19,7 @@ const PhaserGame = dynamic(() => import("@/games/flappy/scenes/PhaserGame").then
 
 type Run = { id: string; at: number; score: number | null; entry: number; payout: number; flagged: boolean; done: boolean };
 type State = { entry: number; perPipe: number; pipesPerStar?: number; maxPay: number; dailyLimit: number; usedToday: number; best: number; recent?: Run[] };
-type Result = { score: number; payout: number | null; flagged?: boolean };
+type Result = { score: number; payout: number | null; flagged?: boolean; capped?: boolean };
 
 export default function DeveePage() {
   const { status, me } = useMe();
@@ -29,6 +29,7 @@ export default function DeveePage() {
   const [playing, setPlaying] = useState(false);
   const [last, setLast] = useState<Result | null>(null);
   const run = useRef<string | null>(null);
+  const [layout, setLayout] = useState<DeveeLayout | null>(null);   // 0111: this run's pipes, picked by the server
 
   const load = useCallback(() => api<State>("/api/rpc/app_flappy_state", {}).then(setData).catch((e) => setError(e.message)), []);
   useEffect(() => { if (status === "in") load(); }, [status, load]);
@@ -37,9 +38,10 @@ export default function DeveePage() {
     setBusy(true);
     setError("");
     try {
-      const r = await api<Me & { id: string }>("/api/rpc/app_flappy_start", {});
+      const r = await api<Me & { id: string; seed: string; pipes: [number, number][] }>("/api/rpc/app_flappy_start", {});
       setMe(r);
       run.current = r.id;
+      setLayout({ seed: r.seed, pipes: r.pipes });
       setLast(null);
       setPlaying(true);
     } catch (e) {
@@ -55,8 +57,8 @@ export default function DeveePage() {
     run.current = null;
     if (!id) return;
     setLast({ score: s.score, payout: null });
-    api<Me & { payout: number; flagged: boolean; best: number }>("/api/rpc/app_flappy_finish", { run_id: id, score: s.score, hits: s.hits, hearts: s.hearts, stars: s.stars, cause: s.cause })
-      .then((r) => { setMe(r); setLast({ score: s.score, payout: r.payout, flagged: r.flagged }); })
+    api<Me & { payout: number; flagged: boolean; capped: boolean; best: number }>("/api/rpc/app_flappy_finish", { run_id: id, score: s.score, hits: s.hits, hearts: s.hearts, stars: s.stars, cause: s.cause, log: s.log })
+      .then((r) => { setMe(r); setLast({ score: s.score, payout: r.payout, flagged: r.flagged, capped: r.capped }); })
       .catch(() => setLast({ score: s.score, payout: -1 }))
       .finally(load);
   }, [load]);
@@ -69,7 +71,7 @@ export default function DeveePage() {
   if (playing)
     // On <body>, above the app header and tab bar (the game shell's entry animation would trap a fixed layer).
     return createPortal(
-      <PhaserGame onRunOver={onRunOver} onExit={exit}>
+      <PhaserGame run={layout} onRunOver={onRunOver} onExit={exit}>
         <button className="flappy-exit" aria-label="Close game" onClick={exit}><X size={20} /></button>
         {last && <p className="devee-won" aria-live="polite">{won(last)}</p>}
       </PhaserGame>,
@@ -108,7 +110,7 @@ export default function DeveePage() {
             <div><dt>Most back from one run</dt><dd>{data.maxPay}★</dd></div>
             <div><dt>Your best run</dt><dd>{data.best} pipes</dd></div>
           </dl>
-          <p className="muted">Runs scored faster than the pipes come pay nothing.</p>
+          <p className="muted">The server checks every run's flight; runs that don't pass pay nothing. Devee pays at most +10★ profit a day.</p>
         </section>
       )}
 
@@ -135,6 +137,7 @@ export default function DeveePage() {
 function won(r: Result) {
   if (r.payout === null) return `${r.score} pipes · counting…`;
   if (r.payout < 0) return `${r.score} pipes · couldn't save this run`;
-  if (r.flagged) return `${r.score} pipes · too fast to count`;
+  if (r.flagged) return `${r.score} pipes · this run didn't pass the check`;
+  if (r.capped) return `${r.score} pipes · ${r.payout ? `+${r.payout}★ · ` : ""}today's Devee star limit reached`;
   return r.payout > 0 ? `${r.score} pipes · +${r.payout}★` : `${r.score} pipes · no stars this time`;
 }

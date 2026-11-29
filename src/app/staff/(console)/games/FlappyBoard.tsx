@@ -10,7 +10,7 @@ import { Columns } from "../insights/InsightsView";
 // Read-only; the numbers come from ubbw.flappy_runs (0055_flappy.sql).
 type Run = {
   id: string; pass: string; name: string; at: number; seconds: number | null;
-  score: number | null; hits: number | null; hearts: number | null; stars: number | null; cause: "pipe" | "fall" | null; flagged: boolean;
+  score: number | null; hits: number | null; hearts: number | null; stars: number | null; cause: "pipe" | "fall" | null; flagged: boolean; note?: string | null;   // note: why the server refused it (0111)
 };
 type Data = { players: { pass: string; email: string }[]; runs: Run[]; generatedAt: number };
 type Player = {
@@ -39,7 +39,7 @@ const sorts = {
 type SortId = keyof typeof sorts;
 const PAGE = 50;
 
-// A clean run is one that ended (the bird died) and wasn't flagged as too fast to be real.
+// A clean run is one that ended (the bird died) and passed the server's flight check (0111; before: not too fast).
 const clean = (r: Run) => r.score !== null && !r.flagged;
 
 function players(runs: Run[], emails: Map<string, string>): Player[] {
@@ -76,14 +76,15 @@ function Detail({ p }: { p: Player }) {
         <div><dt>Pipe hits</dt><dd>{num(p.hits)}</dd></div>
         {p.email && <div><dt>Email</dt><dd>{p.email}</dd></div>}
         <div><dt>Pass</dt><dd>{p.pass}</dd></div>
-        {p.flagged > 0 && <div><dt>Flagged</dt><dd>{p.flagged} run{p.flagged > 1 ? "s" : ""} scored faster than the pipes allow (left out of best and average)</dd></div>}
+        {p.flagged > 0 && <div><dt>Flagged</dt><dd>{p.flagged} run{p.flagged > 1 ? "s" : ""} refused by the flight check (left out of best and average)</dd></div>}
       </dl>
       <div className="fl-runs">
         {shown.map((r) => (
           <div className="fl-run" key={r.id}>
             <time>{when(r.at)}</time>
             <span>{r.score === null ? "Left mid-run" : `${r.seconds !== null ? dur(r.seconds) : ""}${r.cause === "fall" ? " · fell" : ""}`}</span>
-            <b className={r.flagged ? "is-flag" : ""}>{r.flagged && <Flag size={12} />}{r.score ?? "–"}</b>
+            <b className={r.flagged ? "is-flag" : ""} title={r.note ?? undefined}>{r.flagged && <Flag size={12} />}{r.score ?? "–"}</b>
+            {r.flagged && r.note && <small className="muted fl-note-why">{r.note}</small>}
           </div>
         ))}
       </div>
@@ -183,7 +184,7 @@ export function FlappyBoard() {
         ))}
       </div>
       {shown.length > limit && <button className="ins-more" onClick={() => setLimit(limit + PAGE)}>Show {Math.min(PAGE, shown.length - limit)} more</button>}
-      <p className="muted small fl-note">Updated {when(data.generatedAt)}. Scores come from the phone; a run faster than the pipes allow is flagged and left out of best and average.</p>
+      <p className="muted small fl-note">Updated {when(data.generatedAt)}. The server replays every run's flight (pipes, physics, timing); a run that doesn't hold up is flagged with the reason and left out of best and average.</p>
     </>
   );
 }

@@ -3953,6 +3953,7 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .fl-runs { display: grid; }
 .fl-run { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 8px 0; border-top: .5px solid var(--sep); font-size: 14px; }
 .fl-run time { font-size: 13px; color: var(--label-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fl-run .fl-note-why { grid-column: 1 / -1; margin-top: -6px; font-size: 12px; }   /* why the server refused a Devee run (0111) */
 .fl-run span { color: var(--label-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fl-run b { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
 .fl-run b.is-flag { color: var(--label-3); text-decoration: line-through; }

@@ -3,6 +3,7 @@ import Phaser from 'phaser'
 import { GameConfig } from '../core/GameConfig'
 import { Bird } from '../prefabs/BirdPrefab'
 import type { CollectibleType } from '../prefabs/CollectibleItem'
+import type { DeveeLog } from '../types'
 import { CountdownSystem } from '../systems/CountdownSystem'
 import { GameAudio } from '../systems/GameAudio'
 import { GameBackground } from '../systems/GameBackground'
@@ -14,6 +15,7 @@ import { WorldSystem } from '../systems/WorldSystem'
 type EndlessGameplayOptions = {
   scene: Phaser.Scene
   seed: string
+  layout?: [number, number][] | null
 }
 
 type GameStatus = 'countdown' | 'playing' | 'dead' | 'gameOver'
@@ -26,6 +28,12 @@ export class EndlessGameplay {
   private pipesPassedSinceLastItem = 0
   // UBBW: what the run looked like, sent to the page when the bird dies (see FlappyStats).
   private stats = { hits: 0, hearts: 0, stars: 0, cause: 'pipe' as 'pipe' | 'fall' }
+  // UBBW (0111): the flight, for the server's check. clock = game time since take-off, the same time the bird moves by.
+  private readonly layout: [number, number][] | null
+  private clock = 0
+  private frame = { start: 0, ms: 0 }   // the frame being played: its start on the clock and its length
+  private log: DeveeLog = { h: 0, f: [], p: [], x: [], i: [] }
+  private mark = () => [Math.round(this.clock), Math.round(this.player.sprite.y)] as [number, number]
 
   private bird!: Bird
   private background!: GameBackground
@@ -36,9 +44,10 @@ export class EndlessGameplay {
   private world!: WorldSystem
   private countdown!: CountdownSystem
 
-  constructor({ scene, seed }: EndlessGameplayOptions) {
+  constructor({ scene, seed, layout }: EndlessGameplayOptions) {
     this.scene = scene
     this.seed = seed
+    this.layout = layout ?? null
   }
 
   create() {
@@ -66,6 +75,7 @@ export class EndlessGameplay {
     this.world = new WorldSystem({
       scene: this.scene,
       seed: this.seed,
+      layout: this.layout,
       isRunning: () => this.status === 'playing',
       getPlayerX: () => this.player.x,
       canScorePlayer: () => this.status === 'playing',
@@ -74,12 +84,13 @@ export class EndlessGameplay {
         if (this.status !== 'playing') return
         const before = this.player.currentHealth
         const dead = this.player.damageFromObstacle()
-        if (this.player.currentHealth < before) this.stats.hits += 1
+        if (this.player.currentHealth < before) { this.stats.hits += 1; this.log.x.push(Math.round(this.clock)) }
         if (dead) this.die()
       },
       onCollectible: (type) => {
         if (this.status !== 'playing') return
         this.player.collect(type)
+        this.log.i.push([Math.round(this.clock), type === 'heart' ? 'h' : 's'])
         if (type === 'heart') this.stats.hearts += 1
         else this.stats.stars += 1
       },
@@ -90,7 +101,7 @@ export class EndlessGameplay {
     this.input = new InputSystem({
       scene: this.scene,
       canFlap: () => this.status === 'playing',
-      flap: () => this.player.flap(),
+      flap: () => { this.log.f.push(this.mark()); this.player.flap() },
     })
     this.input.create()
     this.audio.playMusic()
@@ -100,6 +111,9 @@ export class EndlessGameplay {
       scene: this.scene,
       onComplete: () => {
         this.status = 'playing'
+        this.clock = 0
+        this.frame = { start: 0, ms: 0 }
+        this.log = { h: this.scene.scale.height, f: [], p: [], x: [], i: [] }
         this.player.resume()
         this.scene.game.events.emit('run-start')
       },
@@ -131,6 +145,8 @@ export class EndlessGameplay {
       return
     }
 
+    this.frame = { start: this.clock, ms: delta }
+    this.clock += delta
     this.player.updatePlaying(delta / 1000)
     this.updateCameraAndBackground()
     this.world.update()
@@ -155,10 +171,11 @@ export class EndlessGameplay {
     this.player.kill()
     this.world.stopObjects()
     this.audio.setMusicVolume(GameAudio.Music.LowVolume)
-    this.scene.game.events.emit('run-over', { score: this.score, ...this.stats })
+    this.scene.game.events.emit('run-over', { score: this.score, ...this.stats, log: this.log })
   }
 
   private passPipe() {
+    this.log.p.push([Math.round(this.frame.start), Math.round(this.player.sprite.y), Math.round(this.frame.ms)])
     this.score += 1
     this.hud.setScore(this.score)
     this.audio.playSfx('pipeScore')
