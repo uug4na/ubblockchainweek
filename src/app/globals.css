@@ -3845,7 +3845,7 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .mini-reward b { display: inline; color: var(--label); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .mini-reward em { font-style: normal; color: var(--label-2); }
 .mini-reward.is-task { text-decoration: none; }
-.mini-reward.is-task b { font-weight: 600; }   /* online event: earn through a social task (0113) */
+.mini-reward.is-task b { font-weight: 600; } .mini-reward.is-task svg { flex: none; }   /* online event: earn through a social task (0113) */
 .ev-save-n { margin-left: 6px; padding: 2px 8px; border-radius: 5px; background: rgba(255,255,255,.1); color: #fff; font-weight: 700; font-size: .9em; box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
 .where-actions .btn { min-width: 0; }
 @media (max-width: 480px) { .where-actions.is-three { grid-template-columns: 1fr 1fr; } .where-actions.is-three .ev-save { grid-column: 1 / -1; } }  /* phones: Google + Apple Maps side by side, Save full width below */
@@ -3909,6 +3909,12 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
   animation: pw-drift 48s linear infinite; animation-delay: calc(var(--i, 0) * -7s); will-change: transform; }
 @keyframes pw-drift { to { transform: translate3d(240px, 240px, 0); } }
 @media (prefers-reduced-motion: reduce) { .pwheel-dots::before { animation: none; } }
+/* Phones and tablets (30 Nov): every drifting dot layer was its own big graphics layer (139 layers, 235 MB on an iPhone), and
+   Safari closed the page: "A problem repeatedly occurred". Touch screens get the same dots, still, inside the card. */
+@media (hover: none), (pointer: coarse) {
+  .pwheel-dots::before { inset: 0; animation: none; will-change: auto; -webkit-mask: url("/brand/dots-noise.png") 0 0 / 240px 240px repeat; mask: url("/brand/dots-noise.png") 0 0 / 240px 240px repeat; }
+  .pwheel-card { will-change: auto; }
+}
 
 /* Host + Powered by pinned side by side in the countdown card (same card look, not in 3D) */
 /* inside the Home countdown card: a full-width row under the clock */
