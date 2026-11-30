@@ -60,7 +60,7 @@ const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:
 
 function Rules({ q }: { q: QuizNow | null }) {
   const every = q?.everyMin ?? 20;
-  const r = q?.rules ?? { entry: ENTRY_FALLBACK, openSec: 90, hours: "10-22", points: [50, 40, 30, 20, 20, 20, 20, 20, 20, 20, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10] };
+  const r = q?.rules ?? { entry: ENTRY_FALLBACK, openSec: 90, hours: "10-22", points: [25, 20, 15, 10, 10, 10, 10, 10, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] };
   const [from, to] = r.hours.split("-").map(Number);
   const pts = r.points;
   const rows = [
