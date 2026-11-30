@@ -3,16 +3,17 @@
 // Agenda: the week as one plain list, a card per day. Time, title, place. No search or tracks.
 // The bookmark on each session saves it to My agenda on Home (owner, 20 Nov).
 // Every event is somewhere else: the place under each title opens a map with directions.
+// Finished events leave their day and sit under Past events at the end (owner, 30 Nov).
 // Tapping an event opens its sheet (owner, 24 Nov): what, when, where on a map, how far, directions, Save.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bookmark, Flame, MapPin, Radio, Star } from "lucide-react";
+import { Bookmark, ChevronDown, Flame, MapPin, Radio, Star } from "lucide-react";
 import { days } from "@/data/site";
 import { farText, metres, useEventPlaces } from "@/lib/eventPlaces";
 import { bestSpot, ROUGH_M, type Spot } from "@/lib/geo";
 import { PlaceSheet } from "@/components/map/PlaceSheet";
-import { sessions, sessionTime } from "@/data/schedule";
+import { sessions, sessionTime, type Session } from "@/data/schedule";
 import { useNow, ubDate } from "@/lib/time";
 import { SAVES_SHOWN_FROM, useSaveCount, useSaved } from "@/lib/saved";
 import { firstNFor, starsFor } from "@/data/rewards";
@@ -46,14 +47,15 @@ export default function AgendaPage() {
     return () => { on = false; };
   }, []);
 
-  return (
-    <>
-      <h1 className="app-h1">Agenda.</h1>
-      <p className="app-sub">Ulaanbaatar time</p>
-
-      <div className="agenda-days">
-      {days.map((d) => {
-        const list = sessions.filter((s) => s.day === d.date).sort((a, b) => (!a.start ? 1 : 0) - (!b.start ? 1 : 0) || a.start.localeCompare(b.start));
+  // an event with no end time counts as 3 hours (sessionTime); one with no time yet is past once its day is
+  const over = (s: Session) => now != null && (s.start ? sessionTime(s).end <= now : s.day < today!);
+  const pastCount = sessions.filter(over).length;
+  // null until the clock is known, so finished events don't show for a moment and then move
+  const panels = (past: boolean) => now == null ? null : days.map((d) => {
+        const all = sessions.filter((s) => s.day === d.date);
+        // a day with nothing left on this side isn't shown
+        if (all.length ? !all.some((s) => over(s) === past) : (d.date < today!) !== past) return null;
+        const list = all.filter((s) => over(s) === past).sort((a, b) => (!a.start ? 1 : 0) - (!b.start ? 1 : 0) || a.start.localeCompare(b.start));
         return (
           <section className="panel agenda-panel" key={d.date}>
             <div className="panel-head">
@@ -137,8 +139,23 @@ export default function AgendaPage() {
             )}
           </section>
         );
-      })}
+      });
+
+  return (
+    <>
+      <h1 className="app-h1">Agenda.</h1>
+      <p className="app-sub">Ulaanbaatar time</p>
+
+      <div className="agenda-days">
+      {panels(false)}
       </div>
+
+      {pastCount > 0 && (
+        <details className="agenda-past">
+          <summary>Past events <small>{pastCount}</small><ChevronDown size={20} aria-hidden /></summary>
+          <div className="agenda-days">{panels(true)}</div>
+        </details>
+      )}
       {(() => {
         const s = open ? sessions.find((x) => x.id === open) : null;
         if (!s) return null;
