@@ -103,7 +103,7 @@ export default function AgendaPage() {
                         {s.end && <span>{live ? "Now · " : ""}until {s.end}</span>}
                         {pl && (
                           pinned ? (
-                            <button type="button" className="mini-place" onClick={() => setOpen(s.id)}>
+                            <button type="button" className={`mini-place ${where?.startsWith("IT Park") ? "is-full" : ""}`} onClick={() => setOpen(s.id)}>
                               <MapPin size={14} aria-hidden /> <span>{where || "See on map"}</span>
                               {spot && <em className="mini-far">· {spot.acc > ROUGH_M ? "~" : ""}{farText(metres(spot, { lat: pl.lat!, lng: pl.lng! }))} away</em>}
                               {pl.mode === "both" && <em>· also online</em>}

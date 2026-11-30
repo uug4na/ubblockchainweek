@@ -45,7 +45,7 @@ export function PlaceSheet({ title, event, place, onClose, onSpot }: { title: st
       const made = await brandMap(box.current, place, 16, () => !gone);
       if (!made) return;
       const { L, map: m } = made;
-      L.marker(place, { icon: brandPin(L), keyboard: false, interactive: false }).addTo(m);
+      L.marker(place, { icon: brandPin(L, place.name?.startsWith("IT Park") ? "IT Park" : undefined), keyboard: false, interactive: false }).addTo(m);
       map.current = m;
       setTimeout(() => m.invalidateSize(), 50);
       // opening the map asks for location straight away (the phone shows its prompt); if it was blocked before,

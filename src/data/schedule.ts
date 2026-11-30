@@ -16,6 +16,9 @@ export type Session = {
   about: string; // a short description of the event, written from the sheet
 };
 
+// Workshops and the Hackathon Dev Day (owner, 30 Nov)
+const itPark = "IT Park, 2 давхар, 211 тоот";
+
 export const tracks: Track[] = ["Ecosystem", "Builders", "Policy & Finance", "Culture & Community", "Hackathon", "Social"];
 
 export const rooms = {
@@ -50,14 +53,14 @@ export const sessions: Session[] = [
     `${inside} Эхний дугаар: UB Blockchain Week эргэн ирлээ.`),
 
   // Tue 1 Dec
-  add("b1", "2026-12-01", "12:00", "13:00", "Workshop #1", "Builders", "Workshop", "IT Park",
+  add("b1", "2026-12-01", "12:00", "13:00", "Workshop #1", "Builders", "Workshop", itPark,
     "AI эринд блокчэйнээр өгөгдлөө хэрхэн хамгаалах вэ?",
     ["Г.Хүрэлтулга, Бүтээгдэхүүн хөгжүүлэлтийн менежер, TenGer TV"],
-    "IT Park-д дадлагын сургалт. Г.Хүрэлтулга AI эринд өгөгдлөө блокчэйнээр хэрхэн хамгаалахыг заана."),
-  add("g5", "2026-12-01", "13:00", "14:00", "Workshop #2", "Builders", "Workshop", "IT Park",
+    "IT Park-ийн 2 давхарт, 211 тоотод дадлагын сургалт. Г.Хүрэлтулга AI эринд өгөгдлөө блокчэйнээр хэрхэн хамгаалахыг заана."),
+  add("g5", "2026-12-01", "13:00", "14:00", "Workshop #2", "Builders", "Workshop", itPark,
     "Блокчэйн хэтэвч, цахим худалдаа, AI агент",
     ["А.Дөлгөөн, Блокчэйн хөгжүүлэгч"],
-    "IT Park-д дадлагын сургалт. А.Дөлгөөн блокчэйн хэтэвч, цахим худалдаа, AI агентын тухай заана."),
+    "IT Park-ийн 2 давхарт, 211 тоотод дадлагын сургалт. А.Дөлгөөн блокчэйн хэтэвч, цахим худалдаа, AI агентын тухай заана."),
   add("a1", "2026-12-01", "14:00", "16:00", "Roundtable #1: Stablecoin: Future of Money", "Policy & Finance", "Panel", "Монголбанкны Г байр",
     "Stablecoin: Future of Money", ["Монголбанк, СЗХ, экспертүүд · Powered by MONT"],
     "Монголбанк, СЗХ болон экспертүүд стэйблкойн ба мөнгөний ирээдүйн талаар Монголбанкны Г байранд хэлэлцэнэ. Урилгаар оролцоно."),
@@ -88,8 +91,8 @@ export const sessions: Session[] = [
   // Thu 3 Dec
   add("d2", "2026-12-03", "11:00", "15:00", "Эрдэм шинжилгээний хурлын финал: The Future of Money", "Ecosystem", "Talk", "СЭЗИС", "The Future of Money", [],
     "The Future of Money эрдэм шинжилгээний хурлын финал СЭЗИС-д. Шалгарсан багууд илтгэлээ хамгаална. Бүртгэлтэй оролцогчдод."),
-  add("c1", "2026-12-03", "12:00", "20:00", "Хакатон Dev Day: Real World Mining · Powered by Global MPC", "Hackathon", "Hack", "IT Park", "Real World Mining",
-    ["Powered by Global MPC"], "Real World Mining хакатоны багууд IT Park-д өдөржин бүтээнэ. Бүртгэлтэй багуудад."),
+  add("c1", "2026-12-03", "12:00", "20:00", "Хакатон Dev Day: Real World Mining · Powered by Global MPC", "Hackathon", "Hack", itPark, "Real World Mining",
+    ["Powered by Global MPC"], "Real World Mining хакатоны багууд IT Park-ийн 2 давхарт, 211 тоотод өдөржин бүтээнэ. Бүртгэлтэй багуудад."),
   add("g3", "2026-12-03", "15:00", "16:30", "Binance Academy University Tour #2", "Culture & Community", "Talk", "СЭЗИС", "Partnered with Binance Academy",
     ["Binance Academy"], "Binance Academy-тай хамтарсан их сургуулийн аялал СЭЗИС-д. Оюутнуудад блокчэйн, криптог танилцуулна."),
   add("e5", "2026-12-03", "15:30", "16:30", "AMA 7: Khatun", "Ecosystem", "Talk", "Investor Nation",
@@ -105,8 +108,8 @@ export const sessions: Session[] = [
   // Fri 4 Dec
   add("e2", "2026-12-04", "11:00", "12:00", "TenGer Panel 3: Токенжуулалт: Хөрөнгийн шинэ хэлбэр", "Ecosystem", "Panel", "TenGer TV", "Токенжуулалт: Хөрөнгийн шинэ хэлбэр", [],
     "Токенжуулалт хөрөнгийн шинэ хэлбэр болж буй тухай TenGer-ийн сүүлийн панел. Онлайнаар үзнэ."),
-  add("g4", "2026-12-04", "12:00", "13:30", "Workshop #3: AI, крипто, арилжаа", "Builders", "Workshop", "IT Park", "AI, крипто, арилжаа",
-    ["Д.Тулга, idax биржийн технологи хариуцсан захирал"], "AI, крипто, арилжааны тухай idax биржийн Д.Тулгатай IT Park-д хийх дадлагын сургалт."),
+  add("g4", "2026-12-04", "12:00", "13:30", "Workshop #3: AI, крипто, арилжаа", "Builders", "Workshop", itPark, "AI, крипто, арилжаа",
+    ["Д.Тулга, idax биржийн технологи хариуцсан захирал"], "AI, крипто, арилжааны тухай idax биржийн Д.Тулгатай IT Park-ийн 2 давхарт, 211 тоотод хийх дадлагын сургалт."),
   add("e1", "2026-12-04", "13:00", "17:00", "Хакатоны финал: Real World Mining", "Hackathon", "Hack", "TenGer TV", "Real World Mining: Финалд шалгарсан найман багийн илтгэл",
     ["Шүүгч: Ж.Дашням, Global MPC", "Шүүгч: Г.Хүрэлтулга, Бүтээгдэхүүн хөгжүүлэлтийн менежер, TenGer TV", "Шүүгч: Ганхуяг"],
     "Финалд шалгарсан 8 баг төслөө илтгэж, шүүгчид үнэлнэ. Шагналыг Бямба гаригт гардуулна."),
