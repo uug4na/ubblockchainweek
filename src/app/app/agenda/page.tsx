@@ -92,7 +92,7 @@ export default function AgendaPage() {
                         {(() => {
                           // online events pay through a social task crew make (owner, 29 Nov; 0113). Before the places load,
                           // the TenGer panels and Inside UB Blockchain Week are the online ones, so the chip doesn't change
-                          const online = pl ? pl.mode === "online" : /^(TenGer Panel|Inside UB Blockchain Week)/.test(s.title);
+                          const online = pl ? pl.mode === "online" : /^(TenGer Panel|Inside UB Blockchain Week|Дефакто)/.test(s.title);
                           if (online) return <Link href="/app/stars" className="mini-reward is-task"><Star size={13} fill="currentColor" aria-hidden /><b>{"Social task - online event"}</b></Link>;
                           const stars = pl?.stars ?? starsFor(s);
                           const first = pl?.firstN !== undefined ? pl.firstN : firstNFor(s);
@@ -159,7 +159,7 @@ export default function AgendaPage() {
               live: now != null && !!s.start && t.start <= now && now < t.end,
               lang: s.lang,
               stars: pl?.stars ?? starsFor(s),
-              social: (pl ? pl.mode === "online" : /^(TenGer Panel|Inside UB Blockchain Week)/.test(s.title)),
+              social: (pl ? pl.mode === "online" : /^(TenGer Panel|Inside UB Blockchain Week|Дефакто)/.test(s.title)),
               firstN: pl?.firstN !== undefined ? pl.firstN : firstNFor(s),
               about: s.about,
               topic: s.description,
