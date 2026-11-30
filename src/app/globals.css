@@ -3922,19 +3922,21 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 /* Countdown card rework (owner, 18 Nov): smaller date, an open clock instead of three boxes,
    and the Host / Powered by cards on a recessed base so they read apart from the card. */
 .countdown { row-gap: 20px; }
-/* During the week: text on the left, the small turning cube in the top right corner, Host and Powered by under them (WeekCube.tsx, 30 Nov) */
+/* During the week: text on the left over the moving grid floor, the small turning cube at its right end, Host and Powered by
+   under them (WeekCube.tsx, 30 Nov). The video is as tall as the text area and stays on its right edge, so only its empty left is cut. */
 .countdown.has-cube { grid-template-columns: 1fr; }
 .countdown.has-cube::after { display: none; }
-.week-cube { position: absolute; right: 10px; top: 10px; width: 124px; height: 124px; }
-.week-cube img, .week-cube video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.week-text { position: relative; min-height: 118px; padding-right: 112px; }
+.week-cube { position: absolute; z-index: -1; left: -28px; right: -28px; top: -28px; bottom: -16px; overflow: hidden; background: #0a1040; }
+.week-cube img, .week-cube video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
 .week-cube video { opacity: 0; pointer-events: none; }
 .week-cube video.is-on { opacity: 1; }
-.week-text { min-height: 92px; padding-right: 118px; }
 .countdown .week-text h2, .countdown .week-text p { padding-right: 0; }
 .countdown .week-text p { color: var(--label-2); font-size: 14px; line-height: 1.4; margin-top: 8px; max-width: 560px; }
-@media (max-width: 360px) { .week-cube { width: 96px; height: 96px; } .week-text { padding-right: 84px; } .countdown .week-text h2 { font-size: 21px; } }
+@media (max-width: 640px) { .week-cube { left: -22px; right: -22px; top: -22px; } }
+@media (max-width: 360px) { .week-text { padding-right: 96px; } .countdown .week-text h2 { font-size: 20px; } .week-cube img, .week-cube video { transform: scale(.8); transform-origin: right bottom; } }
 @media (min-width: 641px) { .countdown.has-cube .pwheel-pinned { max-width: none; } }
-@media (min-width: 861px) { .week-cube { right: 24px; top: 8px; width: 168px; height: 168px; } .week-text { min-height: 132px; padding-right: 190px; align-content: center; } .countdown .week-text p { font-size: 16px; } }
+@media (min-width: 861px) { .week-text { min-height: 136px; padding-right: 190px; align-content: center; } .countdown .week-text p { font-size: 16px; } }
 @media (min-width: 1180px) { .countdown.has-cube .pwheel-pinned { grid-template-columns: repeat(4, 1fr); } }
 .countdown > div > p { font-size: 14px; line-height: 1.4; margin-top: 6px; }
 .countdown .countdown-nums { gap: 20px; flex-wrap: wrap; }

@@ -103,8 +103,8 @@ export default function AppHome() {
 
       <section className={`countdown${phase === "during" ? " has-cube" : ""}`}>
         {phase === "during" ? (<>
-        <WeekCube />
         <div className="week-text">
+          <WeekCube />
           <h2>Join events, earn stars.</h2>
           <p>Scan posters, do tasks and swap your stars for merch or ARDCoin.</p>
         </div>
