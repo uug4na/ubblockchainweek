@@ -132,6 +132,26 @@ export default function AppHome() {
 
       <PartnerWheel />
 
+      {live.length > 0 && (
+        <section className="panel is-now">
+          <div className="panel-head"><h2>Happening now</h2></div>
+          <div className="mini-list">
+            {live.map((s) => (
+              <div className="mini" key={s.id}>
+                <time>{s.start}</time>
+                <div>
+                  <b>{s.title}</b>
+                  <span>
+                    {s.room}{s.room && (starsFor(s) > 0 || me?.attended.includes(s.id)) ? " · " : ""}
+                    {me?.attended.includes(s.id) ? "checked in" : starsFor(s) > 0 && onlineOf(s) ? <Link href="/app/stars" className="inline-link">Social task - online event</Link> : starsFor(s) > 0 && <Link href="/app/scan" className="inline-link">scan the poster for {starsFor(s)} stars</Link>}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* PC (>=1100px): main column left, shortcuts rail right. Phones: the wrappers vanish (display: contents). */}
       <div className="desk is-home">
       <div className="desk-main">
@@ -165,26 +185,6 @@ export default function AppHome() {
       </div>
 
       <div className="desk-main is-low">
-      {live.length > 0 && (
-        <section className="panel">
-          <div className="panel-head"><h2>Happening now</h2></div>
-          <div className="mini-list">
-            {live.map((s) => (
-              <div className="mini" key={s.id}>
-                <time>{s.start}</time>
-                <div>
-                  <b>{s.title}</b>
-                  <span>
-                    {s.room}{s.room && (starsFor(s) > 0 || me?.attended.includes(s.id)) ? " · " : ""}
-                    {me?.attended.includes(s.id) ? "checked in" : starsFor(s) > 0 && onlineOf(s) ? <Link href="/app/stars" className="inline-link">Social task - online event</Link> : starsFor(s) > 0 && <Link href="/app/scan" className="inline-link">scan the poster for {starsFor(s)} stars</Link>}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
       {mine.length > 0 && (
         <section className="panel my-agenda">
           <div className="panel-head"><h2>My agenda</h2><Link href="/app/agenda" className="inline-link">Edit</Link></div>

@@ -4312,3 +4312,9 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 /* Crew game and star boards (0102): stars up / down */
 .gb-up { color: var(--ok); }
 .gb-down { color: var(--bad); }
+
+/* Home › Happening now: right under the partners, on the brand lime so it stands out (owner, 30 Nov) */
+.app-shell .panel.is-now { margin-top: 16px; background: var(--citric); border-color: transparent; color: #191414; }
+.app-shell .panel.is-now :is(h2, time, b, span, .inline-link) { color: #191414; }
+.app-shell .panel.is-now .mini-list .mini { border-top-color: rgba(25, 20, 20, .18); }
+.app-shell .panel.is-now .mini-list .mini:last-child { padding-bottom: 0; }
