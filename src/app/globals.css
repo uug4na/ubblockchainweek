@@ -4342,3 +4342,14 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 /* light mode: the week card's cube video has its own white version (week-cube-light) */
 :root[data-theme="light"] .week-cube { background: var(--cell); }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .week-cube { background: var(--cell); } }
+
+/* App agenda › Past events (owner, 30 Nov): finished events leave their day and sit in one fold at the end */
+.agenda-past { margin-top: 16px; }
+.agenda-past > summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 2px; font-size: 17px; font-weight: 600; color: var(--label); cursor: pointer; list-style: none; }
+.agenda-past > summary::-webkit-details-marker { display: none; }
+.agenda-past > summary small { font-size: 14px; font-weight: 400; color: var(--label-2); font-variant-numeric: tabular-nums; }
+.agenda-past > summary svg { margin-left: auto; flex: none; color: var(--label-2); transition: transform .2s; }
+.agenda-past[open] > summary svg { transform: rotate(180deg); }
+.agenda-past > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.agenda-past .agenda-days { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .agenda-past > summary svg { transition: none; } }
