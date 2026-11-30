@@ -25,17 +25,6 @@ const TIERS = [
 ] as const;
 type TierId = (typeof TIERS)[number]["id"];
 
-// Landing only (owner, 30 Nov): Binance Academy and UFE trade places and tiers; the app wheel keeps its own order.
-const SWAP = ["UFE", "Binance Academy"];
-function swapped(list: Partner[]) {
-  const [i, j] = SWAP.map((n) => list.findIndex((p) => p.name === n));
-  if (i < 0 || j < 0) return list;
-  const out = [...list];
-  out[i] = { ...list[j], type: list[i].type };
-  out[j] = { ...list[i], type: list[j].type };
-  return out;
-}
-
 const tierOf = (p: Partner): TierId =>
   p.tag === "Powered by" ? "powered"
   : p.type === "supporter" || p.type === "media" || p.type === "sponsor" ? "supporter"
@@ -71,7 +60,7 @@ function Block({ p, tier }: { p: Partner; tier: TierId }) {
 }
 
 export function PartnerCards({ types, partners }: { types: { id: PartnerType; label: string }[]; partners: Partner[] }) {
-  const shown = swapped(partners).filter((p) => types.some((t) => t.id === p.type));
+  const shown = partners.filter((p) => types.some((t) => t.id === p.type));
   const tiers = TIERS.map((t) => ({ ...t, list: shown.filter((p) => tierOf(p) === t.id) })).filter((t) => t.list.length);
   return (
     <div className="t-pm" style={{ ["--pm-bg" as string]: `url(${src("2026/kit/bg-songolt2.webp")})`, ["--pm-grid" as string]: `url(${src("2026/kit/grid-6.png")})` }}>
