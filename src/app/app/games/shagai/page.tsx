@@ -14,7 +14,6 @@ import { PageSkeleton } from "@/components/Skeleton";
 
 type State = { min: number; max: number; dailyLimit: number; usedToday: number; recent: ShagaiRoll[] };
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const pct = (p: number) => (p < 0.1 ? `${(p * 100).toFixed(1)}%` : `${Math.round(p * 100)}%`);
 
 // four little dots: lit = lucky side up
 function Pattern({ lucky }: { lucky: number }) {
@@ -126,7 +125,6 @@ export default function ShagaiPage() {
               {r.id === "berkh" ? <span className="shagai-pattern" aria-hidden /> : <Pattern lucky={r.lucky} />}
               <span className="shagai-name"><b>{r.name}</b><small>{r.rule}</small></span>
               <span className="shagai-x">{r.x ? `${r.x}×` : "—"}</span>
-              <span className="shagai-odds">{pct(r.chance)}</span>
             </div>
           ))}
         </div>

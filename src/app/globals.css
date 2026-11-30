@@ -2309,14 +2309,13 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .shagai-key span { font-weight: 600; color: #c9a4ff; }
 .shagai-key span.is-lucky { color: var(--lime); }
 .shagai-table { display: grid; }
-.shagai-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 52px; align-items: center; gap: 12px; padding: 10px 8px; margin: 0 -8px; border-top: .5px solid var(--sep); border-radius: var(--r); transition: background-color .3s; }
+.shagai-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 8px; margin: 0 -8px; border-top: .5px solid var(--sep); border-radius: var(--r); transition: background-color .3s; }
 .shagai-row:first-child { border-top: 0; }
 .shagai-row.is-hit { background: var(--fill); }
 .shagai-name { display: grid; }
 .shagai-name b { font-size: 15px; font-weight: 600; }
 .shagai-name small { font-size: 13px; color: var(--label-2); }
 .shagai-x { font-family: var(--font-mono); font-weight: 700; font-size: 15px; color: var(--lime); }
-.shagai-odds { font-family: var(--font-mono); font-size: 13px; color: var(--label-3); text-align: right; }
 .shagai-pattern { display: grid; grid-template-columns: repeat(2, 9px); gap: 3px; }
 .shagai-pattern i { width: 9px; height: 9px; border-radius: 2px; background: rgba(154, 76, 244, .55); }
 .shagai-pattern i.is-lucky { background: var(--lime); }

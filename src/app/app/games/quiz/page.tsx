@@ -40,7 +40,7 @@ function JoinCard({ q, me }: { q: QuizNow | null; me: Me }) {
     <section className="panel quiz-stage quiz-join">
       <span className="quiz-card-icon"><Zap size={24} fill="currentColor" /></span>
       <h2>Join Quiz Rush</h2>
-      <p className="muted">{entry}★ once · the whole week</p>
+      <p className="muted">{entry}★ once · until 5 Dec</p>
       {short > 0 ? (
         <p className="quiz-note">{short}★ to go</p>
       ) : confirm ? (
@@ -64,7 +64,7 @@ function Rules({ q }: { q: QuizNow | null }) {
   const [from, to] = r.hours.split("-").map(Number);
   const pts = r.points;
   const rows = [
-    { icon: Ticket, title: `Join once for ${r.entry}★`, note: "Covers the whole week." },
+    { icon: Ticket, title: `Join once for ${r.entry}★`, note: "Covers every question until 5 Dec." },
     { icon: Clock, title: `A new question every ${every} min`, note: `${hhmm(from * 60)}–${hhmm(to * 60 - every)}, Ulaanbaatar time. You get an alert on any screen.` },
     { icon: Timer, title: `${r.openSec} seconds to answer`, note: "Letters of the answer appear as the clock runs." },
     { icon: Keyboard, title: "Type the answer", note: "One guess a second. Almost right shows “So close!”" },
