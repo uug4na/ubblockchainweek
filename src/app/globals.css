@@ -4313,8 +4313,32 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .gb-up { color: var(--ok); }
 .gb-down { color: var(--bad); }
 
-/* Home › Happening now: right under the partners, on the brand lime so it stands out (owner, 30 Nov) */
-.app-shell .panel.is-now { margin-top: 16px; background: var(--citric); border-color: transparent; color: #191414; }
-.app-shell .panel.is-now :is(h2, time, b, span, .inline-link) { color: #191414; }
-.app-shell .panel.is-now .mini-list .mini { border-top-color: rgba(25, 20, 20, .18); }
-.app-shell .panel.is-now .mini-list .mini:last-child { padding-bottom: 0; }
+/* Home › Happening now (NowCards.tsx, owner 30 Nov): lime cards under the partners; aqua fills the card as the event runs (--p),
+   with a halftone edge. Dark text reads on both colours, in light and dark mode. */
+.now { display: grid; gap: 10px; margin-top: 16px; }
+.now-card { --ink-now: #02073a; position: relative; display: grid; justify-items: start; overflow: hidden; isolation: isolate; padding: 18px 20px 20px; border-radius: var(--r); background: var(--lime); color: var(--ink-now); text-decoration: none; }
+.now-card > * { position: relative; }
+.now-fill { position: absolute !important; z-index: -2; inset: 0; transform-origin: left; transform: translateX(calc((var(--p) - 1) * 100%)); background: var(--cyan); transition: transform 1.4s cubic-bezier(.22, .8, .2, 1); }
+.now-fill::after { content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: 99px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='99' height='18' viewBox='0 0 99 18' fill='%2313effd'%3E%3Ccircle cx='0' cy='0' r='6.4'/%3E%3Ccircle cx='0' cy='18' r='6.4'/%3E%3Ccircle cx='9' cy='9' r='5.8'/%3E%3Ccircle cx='18' cy='0' r='5.2'/%3E%3Ccircle cx='18' cy='18' r='5.2'/%3E%3Ccircle cx='27' cy='9' r='4.7'/%3E%3Ccircle cx='36' cy='0' r='4.1'/%3E%3Ccircle cx='36' cy='18' r='4.1'/%3E%3Ccircle cx='45' cy='9' r='3.5'/%3E%3Ccircle cx='54' cy='0' r='3.0'/%3E%3Ccircle cx='54' cy='18' r='3.0'/%3E%3Ccircle cx='63' cy='9' r='2.4'/%3E%3Ccircle cx='72' cy='0' r='1.9'/%3E%3Ccircle cx='72' cy='18' r='1.9'/%3E%3Ccircle cx='81' cy='9' r='1.4'/%3E%3Ccircle cx='90' cy='0' r='0.9'/%3E%3Ccircle cx='90' cy='18' r='0.9'/%3E%3C/svg%3E") left top / 99px 18px repeat-y; }
+.app-shell .now-card .now-art.iso { position: absolute; right: 14px; bottom: 16px; z-index: -1; width: auto; height: 112px;
+  --anatomy-paper:#0b1766;--anatomy-face:#13208a;--anatomy-top:#16248f;--anatomy-shade-0:#08125a;--anatomy-shade-1:#0a1562;--anatomy-shade-2:#0d196c;--anatomy-shade-3:#101d77;
+  --anatomy-lit-top:#1e33a6;--anatomy-lit-shade:#172a96;--anatomy-hi:#e6ebff;--anatomy-mid:#7484dc;--anatomy-lo:#3d4eae;--anatomy-faint:#24348f;--anatomy-lit:#13effd;
+  --anatomy-halo:#02073a;--anatomy-halo-opacity:.25;--anatomy-dot:#e6ebff;--iso-screen:#020a3d;--iso-digit:#c6fc1f; }
+.now-top { display: flex; justify-content: space-between; gap: 12px; width: 100%; font-size: 13px; }
+.now-top b { font-weight: 700; }
+.app-shell .now-card .now-top em { font-style: normal; color: inherit; font-variant-numeric: tabular-nums; }
+.now-card strong { margin-top: 10px; max-width: calc(100% - 96px); font-size: 24px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+.now-where { margin-top: 6px; max-width: calc(100% - 96px); font-size: 14px; font-variant-numeric: tabular-nums; }
+.now-go { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 16px; padding: 0 16px; border-radius: var(--r); background: var(--ink-now); color: #fff; font-size: 14px; font-weight: 600; }
+.now-go svg { flex: none; color: var(--lime); }
+.now-card:hover .now-go { background: #0a1a7a; }
+.now-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 400px) { .app-shell .now-card .now-art.iso { height: 92px; right: 10px; } .now-go { padding: 0 12px; font-size: 13px; } }
+@media (min-width: 861px) { .now-card { padding: 22px 28px 24px; } .now-card strong { font-size: 30px; max-width: calc(100% - 220px); } .app-shell .now-card .now-art.iso { height: 124px; right: 32px; bottom: 20px; } }
+@media (prefers-reduced-motion: reduce) { .now-fill { transition: none; } }
+
+@media (max-width: 360px) { .week-cube img, .week-cube video { left: -25%; width: 125%; } }  /* scaled to .8 there: the grid still reaches the left edge */
+
+/* light mode: the week card's cube video has its own white version (week-cube-light) */
+:root[data-theme="light"] .week-cube { background: var(--cell); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .week-cube { background: var(--cell); } }
