@@ -3800,6 +3800,9 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 /* Agenda: where each event is → map sheet with directions */
 .mini-place { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin-top: 6px; padding: 6px 10px 6px 8px; border: 0; border-radius: var(--r); background: var(--fill-2); color: var(--label); font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
 .mini-place > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-place.is-full { flex-wrap: wrap; row-gap: 2px; position: relative; padding-left: 28px; }  /* a room number is never cut */
+.mini-place.is-full > svg { position: absolute; left: 8px; top: 8px; }
+.mini-place.is-full > span { white-space: normal; }
 .mini-place svg { flex: none; color: var(--label-2); }
 .mini-place em { font-style: normal; font-weight: 400; color: var(--label-2); white-space: nowrap; }
 .mini-place:hover { background: color-mix(in srgb, var(--fill-2) 100%, #fff 6%); }
