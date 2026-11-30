@@ -100,7 +100,7 @@ function MarketCard({ m, min, max, balance, onBet }: { m: Market; min: number; m
       ) : open && pick !== null ? (
         <div className="pm-stake">
           <div className="pm-chips">
-            {[10, 25, 50, 100, max].filter((v, i, a) => v >= min && v <= max && a.indexOf(v) === i).map((v) => (
+            {[5, 10, 25, 50, 100, max].filter((v, i, a) => v >= min && v <= max && a.indexOf(v) === i).map((v) => (
               <button key={v} className={`chip-btn ${stake === v ? "is-on" : ""}`} onClick={() => setStake(v)} disabled={v > balance}>{v}★</button>
             ))}
           </div>
