@@ -42,9 +42,9 @@ export const sessions: Session[] = [
   // Mon 30 Nov
   add("a2", "2026-11-30", "11:00", "12:00", "TenGer Panel 1: 2026 онд яагаад блокчэйн гэж?", "Ecosystem", "Panel", "TenGer TV", "2026 онд яагаад блокчэйн гэж?",
     ["Хөтлөгч: Б.Ганцацрал"], "UBBW 2026-г нээх панел. Блокчэйн яагаад яг одоо чухал болсныг TenGer TV-ийн студиэс ярилцана. Онлайнаар үзнэ."),
-  add("a3", "2026-11-30", "14:30", "16:30", "AMA 1: Erchim Labs", "Ecosystem", "Talk", "TenGer TV", "AI-д блокчэйн хэрэгтэй юу?",
+  add("a3", "2026-11-30", "14:30", "15:30", "AMA 1: Erchim Labs", "Ecosystem", "Talk", "TenGer TV", "AI-д блокчэйн хэрэгтэй юу?",
     ["А.Чингүн, Erchim Labs-ийн хамтран үүсгэн байгуулагч"], `AI-д блокчэйн хэрэгтэй юу гэдгийг Erchim Labs-ийн А.Чингүн ярина. ${ama}`),
-  add("b2", "2026-11-30", "14:30", "16:30", "AMA 2: Certify", "Ecosystem", "Talk", "TenGer TV", "Certify: Итгэл даах цахим диплом",
+  add("b2", "2026-11-30", "15:30", "16:30", "AMA 2: Certify", "Ecosystem", "Talk", "TenGer TV", "Certify: Итгэл даах цахим диплом",
     ["М.Энхболд, Certify төслийн технологи хариуцсан захирал"], `Certify төсөл дипломыг блокчэйн дээр хэрхэн итгэл даахуйц болгодгийг М.Энхболд танилцуулна. ${ama}`),
   add("a4", "2026-11-30", "20:10", "21:00", "Inside UB Blockchain Week #1", "Ecosystem", "Talk", "TenGer TV", "UB Blockchain Week эргэн ирлээ", [],
     `${inside} Эхний дугаар: UB Blockchain Week эргэн ирлээ.`),
