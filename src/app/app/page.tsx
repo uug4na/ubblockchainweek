@@ -88,7 +88,7 @@ export default function AppHome() {
   const saved = useSaved();
   const places = useEventPlaces();
   // Online events have no poster; their stars come through a social task (same check as the Agenda)
-  const onlineOf = (s: (typeof sessions)[number]) => (places?.[s.id] ? places[s.id].mode === "online" : /^(TenGer Panel|Inside UB Blockchain Week)/.test(s.title));
+  const onlineOf = (s: (typeof sessions)[number]) => (places?.[s.id] ? places[s.id].mode === "online" : /^(TenGer Panel|Inside UB Blockchain Week|Дефакто)/.test(s.title));
   const mine = sessions
     .filter((s) => saved.ids.includes(s.id) && (now == null || sessionTime(s).end > now))
     .sort((a, b) => sessionTime(a).start - sessionTime(b).start);
