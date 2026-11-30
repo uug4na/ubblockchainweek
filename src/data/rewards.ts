@@ -17,7 +17,8 @@ const byKind: Record<Session["kind"], number> = {
 };
 const isAma = (s: Pick<Session, "title">) => s.title.startsWith("AMA ");
 // Sat 5 Dec (Хөрөнгө оруулагч үндэстэн) pays no stars (owner, 30 Nov).
-export const starsFor = (s: Pick<Session, "kind" | "title" | "day">) => (s.day === "2026-12-05" ? 0 : isAma(s) ? 50 : byKind[s.kind]);
+// Invite-only events (k3) pay no stars either (owner, 30 Nov).
+export const starsFor = (s: Pick<Session, "kind" | "title" | "day"> & { invite?: boolean }) => (s.day === "2026-12-05" || s.invite ? 0 : isAma(s) ? 50 : byKind[s.kind]);
 // Seats aren't sold any more (owner, 24 Nov): the first 30 to check in at each AMA and Workshop earn its stars.
 export const FIRST_N = 30;
 export const firstNFor = (s: Pick<Session, "kind" | "title">) => (isAma(s) || s.kind === "Workshop" ? FIRST_N : null);

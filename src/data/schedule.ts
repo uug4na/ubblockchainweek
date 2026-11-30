@@ -14,6 +14,7 @@ export type Session = {
   speakers: string[];
   description: string;
   about: string; // a short description of the event, written from the sheet
+  invite?: boolean; // invite only (k2, k3): tagged on the site and in the app, pays no stars
 };
 
 // Workshops and the Hackathon Dev Day (owner, 30 Nov)
@@ -70,6 +71,10 @@ export const sessions: Session[] = [
     ["Жавхлан"], `E-Geree-ээр гэрээгээ блокчэйн дээр хэрхэн байгуулахыг Жавхлан танилцуулна. ${ama}`),
   add("b3", "2026-12-01", "20:10", "21:00", "Inside UB Blockchain Week #2", "Ecosystem", "Talk", "TenGer TV", "Кибер дайнд криптовалютаа хамгаалахуй", [],
     `${inside} Энэ удаа: кибер дайны үед криптовалютаа хэрхэн хамгаалах вэ.`),
+  // UBX cocktail reception (owner, 30 Nov: invite from UBX + MASD, invite only). "18:30 Onwards": no end time.
+  { ...add("k3", "2026-12-01", "18:30", "", "Cocktail Reception: Singapore Exchange (SGX) delegation", "Social", "Social", "Kryptos restaurant, Central Tower 17 давхар",
+    "In honour of the Singapore Exchange (SGX) delegation", ["Ulaanbaatar Securities Exchange (UBX)", "MASD"],
+    "Улаанбаатар хөрөнгийн бирж Сингапурын хөрөнгийн биржтэй (SGX) гадаад валютын зах зээлийг хөгжүүлэх санамж бичиг байгуулсныг тэмдэглэж, SGX-ийн төлөөлөгчдийн хүндэтгэлд коктейль хүлээн авалт хийнэ. Central Tower-ийн 17 давхар, Kryptos ресторан."), invite: true },
 
   // Wed 2 Dec
   add("c3", "2026-12-02", "11:00", "12:00", "TenGer Panel 2: Бодит хөрөнгийг дижиталжуулах нь (RWA)", "Ecosystem", "Panel", "TenGer TV", "Бодит хөрөнгийг дижиталжуулах нь (RWA)",
@@ -115,12 +120,14 @@ export const sessions: Session[] = [
   add("e1", "2026-12-04", "13:00", "17:00", "Хакатоны финал: Real World Mining", "Hackathon", "Hack", "TenGer TV", "Real World Mining: Финалд шалгарсан найман багийн илтгэл",
     ["Шүүгч: Ж.Дашням, Global MPC", "Шүүгч: Г.Хүрэлтулга, Бүтээгдэхүүн хөгжүүлэлтийн менежер, TenGer TV", "Шүүгч: Ганхуяг"],
     "Финалд шалгарсан 8 баг төслөө илтгэж, шүүгчид үнэлнэ. Шагналыг Бямба гаригт гардуулна."),
-  add("f1", "2026-12-04", "15:00", "16:30", "AMA 9: Ard", "Ecosystem", "Talk", "Kryptos restaurant", "Хөрөнгийн токенжуулалт, түүний хэрэглээ",
+  add("f1", "2026-12-04", "15:00", "15:30", "AMA 9: Ard", "Ecosystem", "Talk", "Kryptos restaurant", "Хөрөнгийн токенжуулалт, түүний хэрэглээ",
     ["Ц.Энхтүвшин, Гүйцэтгэх захирал, Монгол ДиФай"], `Хөрөнгийн токенжуулалт, түүний хэрэглээний тухай Монгол ДиФай-н Ц.Энхтүвшин ярина. ${ama}`),
-  add("f2", "2026-12-04", "15:00", "16:30", "AMA 10: idax", "Ecosystem", "Talk", "Kryptos restaurant", "Блокчэйн дээрх бодит хөрөнгө",
+  add("f3", "2026-12-04", "15:30", "16:00", "AMA 11: Paycoin", "Ecosystem", "Talk", "Kryptos restaurant", "", [],
+    `Paycoin-той хийх AMA Kryptos ресторанд. ${ama}`),
+  add("f2", "2026-12-04", "16:00", "16:30", "AMA 10: idax", "Ecosystem", "Talk", "Kryptos restaurant", "Блокчэйн дээрх бодит хөрөнгө",
     ["Ж.Амарзаяа, Гүйцэтгэх захирал, Айдакс бирж"], `Блокчэйн дээрх бодит хөрөнгийн тухай Айдакс биржийн Ж.Амарзаяа ярина. ${ama}`),
-  add("k2", "2026-12-04", "19:00", "", "Нетворкинг үдэш: ARDX & Danal", "Social", "Social", "Kryptos restaurant", "", [],
-    "ARDX, Danal-ын нетворкинг үдэш Kryptos ресторанд. Урилгаар оролцоно."),
+  { ...add("k2", "2026-12-04", "19:00", "", "Нетворкинг үдэш: ARDX & Danal", "Social", "Social", "Kryptos restaurant", "", [],
+    "ARDX, Danal-ын нетворкинг үдэш Kryptos ресторанд."), invite: true },
   add("e4", "2026-12-04", "20:10", "21:00", "Inside UB Blockchain Week #5", "Ecosystem", "Talk", "TenGer TV", "UBBW 2026: Юу болов? Ирэх жил хүртэл баяртай.", [],
     `${inside} Сүүлийн дугаар: UBBW 2026 юу болов? Ирэх жил хүртэл баяртай.`),
 
