@@ -84,6 +84,7 @@ export function ProgramAgenda({ id, eyebrow, title, tabbed = false }: { id?: str
                     </time>
                     <div>
                       <b>{s.title}</b>
+                      {s.invite && <span className="t-agenda-tag">Invite only</span>}
                       {s.about && <p className="t-agenda-about">{s.about}</p>}
                     </div>
                   </li>
