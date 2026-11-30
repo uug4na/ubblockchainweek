@@ -17,6 +17,7 @@ import { useSaved } from "@/lib/saved";
 import { useEventPlaces } from "@/lib/eventPlaces";
 import { IsoArt } from "@/components/iso/IsoArt";
 import stopwatchArt from "@/components/iso/figures/minis/stopwatch";
+import { WeekCube } from "@/components/WeekCube";
 import { PartnerWheel, PinnedPartners } from "@/components/PartnerWheel";
 import { AppGuide } from "@/components/AppGuide";
 
@@ -86,6 +87,8 @@ export default function AppHome() {
   // Home › My agenda: what you bookmarked in the Agenda that hasn't ended yet, soonest first.
   const saved = useSaved();
   const places = useEventPlaces();
+  // Online events have no poster; their stars come through a social task (same check as the Agenda)
+  const onlineOf = (s: (typeof sessions)[number]) => (places?.[s.id] ? places[s.id].mode === "online" : /^(TenGer Panel|Inside UB Blockchain Week)/.test(s.title));
   const mine = sessions
     .filter((s) => saved.ids.includes(s.id) && (now == null || sessionTime(s).end > now))
     .sort((a, b) => sessionTime(a).start - sessionTime(b).start);
@@ -100,15 +103,17 @@ export default function AppHome() {
       {/* floats above the tab bar: the browser only offers install a moment after load, so inline it pushed the page down */}
       <div className="install-float"><InstallPrompt app="attendee" /></div>
 
-      <section className="countdown">
+      <section className={`countdown${phase === "during" ? " has-cube" : ""}`}>
+        {phase === "during" ? (<>
+        <div className="week-text">
+          <WeekCube />
+          <h2>Join events, earn stars.</h2>
+          <p>Scan posters, do tasks and swap your stars for merch or ARDCoin.</p>
+        </div>
+        </>) : (<>
         <IsoArt mini={stopwatchArt} width={150} className="countdown-art" />
         <div style={{ position: "relative" }}>
-          {phase === "during" ? (
-            <>
-              <h2>The week is on.</h2>
-              <p>{live.length ? `${live.length} thing${live.length > 1 ? "s" : ""} happening right now.` : "Between sessions — grab a tea."}</p>
-            </>
-          ) : phase === "after" ? (
+          {phase === "after" ? (
             <>
               <h2>Баярлалаа. That was the week.</h2>
               <p>Thank you for building it with us. See you next year.</p>
@@ -120,6 +125,7 @@ export default function AppHome() {
             </>
           )}
         </div>
+        </>)}
         {(phase === "before" || phase === "loading") && <Countdown now={now} />}
         <PinnedPartners />
       </section>
@@ -170,7 +176,7 @@ export default function AppHome() {
                   <b>{s.title}</b>
                   <span>
                     {s.room}{s.room && (starsFor(s) > 0 || me?.attended.includes(s.id)) ? " · " : ""}
-                    {me?.attended.includes(s.id) ? "checked in" : starsFor(s) > 0 && <Link href="/app/scan" className="inline-link">scan the poster for {starsFor(s)} stars</Link>}
+                    {me?.attended.includes(s.id) ? "checked in" : starsFor(s) > 0 && onlineOf(s) ? <Link href="/app/stars" className="inline-link">Social task - online event</Link> : starsFor(s) > 0 && <Link href="/app/scan" className="inline-link">scan the poster for {starsFor(s)} stars</Link>}
                   </span>
                 </div>
               </div>
