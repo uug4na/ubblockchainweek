@@ -72,7 +72,7 @@ export const sessions: Session[] = [
   add("b3", "2026-12-01", "20:10", "21:00", "Inside UB Blockchain Week #2", "Ecosystem", "Talk", "TenGer TV", "Кибер дайнд криптовалютаа хамгаалахуй", [],
     `${inside} Энэ удаа: кибер дайны үед криптовалютаа хэрхэн хамгаалах вэ.`),
   // UBX cocktail reception (owner, 30 Nov: invite from UBX + MASD, invite only). "18:30 Onwards": no end time.
-  { ...add("k3", "2026-12-01", "18:30", "", "Cocktail Reception: Singapore Exchange (SGX) delegation", "Social", "Social", "Kryptos restaurant",
+  { ...add("k3", "2026-12-01", "18:30", "", "Cocktail Reception by UBX & SGX", "Social", "Social", "Kryptos restaurant",
     "In honour of the Singapore Exchange (SGX) delegation", ["Ulaanbaatar Securities Exchange (UBX)", "MASD"],
     "Улаанбаатар хөрөнгийн бирж Сингапурын хөрөнгийн биржтэй (SGX) гадаад валютын зах зээлийг хөгжүүлэх санамж бичиг байгуулсныг тэмдэглэж, SGX-ийн төлөөлөгчдийн хүндэтгэлд коктейль хүлээн авалт хийнэ. Central Tower-ийн 17 давхар, Kryptos ресторан."), invite: true },
 
