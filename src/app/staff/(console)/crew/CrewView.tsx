@@ -23,7 +23,7 @@ const online = (ms: number | null) => !!ms && Date.now() - ms < ONLINE_MIN * 60_
 const hue = (id: string) => { let h = 2166136261; for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 0) % 360; };
 const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? "").join("") || "?";
 // Short role lines for the picker; the long blurbs live in roleInfo.
-const short: Record<Role, string> = { volunteer: "Scan, merch, rewards", lead: "+ reviews, stock, posters", admin: "Everything", reviewer: "Research abstracts only" };
+const short: Record<Role, string> = { volunteer: "Scan, merch, rewards", lead: "+ star tasks, merch stock", admin: "Everything", reviewer: "Research abstracts only" };
 // Ladder first, then the reviewer (outside the ladder).
 const PICK: Role[] = [...ROLES.filter((r) => r !== "reviewer"), "reviewer"];
 
