@@ -422,6 +422,14 @@
 .t-pm-cell.is-partner:hover, .t-pm-cell.is-partner:focus-visible { background-color: color-mix(in srgb, var(--tint) 18%, rgba(255, 255, 255, .06)); }
 .t-pm-cell.is-powered:hover, .t-pm-cell.is-powered:focus-visible { filter: brightness(1.15); }
 .t-pm-cell:hover .t-pm-logo img { opacity: 1; }
+/* Partners one row tall, so Powered by is the only big tier (owner, 30 Nov) */
+.t-pm-label.is-partner { grid-row: span 1; }
+.t-pm-label.is-partner .t-pm-block { width: 24%; right: 6%; bottom: 10%; }
+.t-pm-cell.is-partner { grid-row: span 1; aspect-ratio: 2.07; --s: 48px; }
+.t-pm-cell.is-partner .t-pm-logo { transform: translateY(-10px); }
+.t-pm-cell.is-partner:hover .t-pm-logo { transform: translateY(-10px) scale(1.05); }
+.t-pm-cell.is-partner .t-pm-name { padding: 0 16px 11px; }
+.t-pm-cell.is-partner .t-pm-name b { font-size: 13px; }
 .t-pm-cell.is-deco { display: none; }
 
 .t-pm-cell.is-deco { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -436,6 +444,9 @@
   .t-pm-block, .t-pm-label.is-supporter .t-pm-block { width: auto; height: 34px; right: 14px; bottom: 50%; transform: translateY(50%); }
   .t-pm-cell { grid-column: span 3; }
   .t-pm-cell.is-big { grid-column: span 7; grid-row: auto; --s: 64px; }
+  .t-pm-label.is-partner { grid-row: auto; }
+  .t-pm-label.is-partner .t-pm-block { width: auto; right: 14px; bottom: 50%; }
+  .t-pm-cell.is-partner { grid-row: auto; aspect-ratio: 2; --s: 46px; }
   .t-pm-cell:not(.is-big) .t-pm-name { opacity: 1; transform: none; }
   .t-pm-cell:not(.is-big) .t-pm-logo { transform: translateY(-9px); }
 }
@@ -445,6 +456,9 @@
   .t-pm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); --gap: 6px; }
   .t-pm-cell, .t-pm-cell.is-big { grid-column: span 1; --s: 34px; }
   .t-pm-cell.is-big { --s: 40px; }
+  .t-pm-cell.is-partner { aspect-ratio: 5 / 4; --s: 35px; }
+  .t-pm-cell.is-partner .t-pm-name { padding: 0 8px 8px; }
+  .t-pm-cell.is-partner .t-pm-name b { font-size: 11.5px; }
   .t-pm-cell.is-powered::before { width: 60%; }
   .t-pm-name { padding: 0 8px 9px; justify-content: center; }
   .t-pm-name b { font-size: 11.5px; text-align: center; }
