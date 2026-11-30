@@ -86,8 +86,8 @@ export type Achievement = Badge & {
 // Goals are kept in step with ubbw.ach_goals() in supabase/migrations/0085_achievement_goals.sql.
 export const NETWORK_GOAL = 10;
 export const INVITE_GOAL = 5; // friends who signed up with your invite link
-export const STREAK_GOAL = 12; // coin flips won in total (0087)
-export const ORACLE_GOAL = 20;
+export const STREAK_GOAL = 8; // coin flips won in total (0138)
+export const ORACLE_GOAL = 10;
 export const QUIZ_GOAL = 6; // rounds finished in the top 10
 export const QUIZ_TOP = 10;
 export const DEVEE_GOAL = 300; // points across all runs (0086)
@@ -148,7 +148,7 @@ export function achievements(b: Badges, open: Open = {}): Achievement[] {
     how: `Back the winning answer in ${ORACLE_GOAL} predictions. It counts once each one is settled.`,
     link: or.done ? undefined : g("/app/games/predict", "Open Predictions"),
   });
-  // owner, 25 Nov (0087): 12 flips won in total, not in a row
+  // owner, 30 Nov (0138): 8 flips won in total, not in a row
   const st = counted(b.flipWins ?? 0, STREAK_GOAL);
   list.push({
     id: "flip", label: "Hot hand", icon: Coins, ...st, at: at.flipWins,
@@ -160,7 +160,7 @@ export function achievements(b: Badges, open: Open = {}): Achievement[] {
   list.push({
     id: "berkh", label: "Dorvon Berkh", icon: Dices, done: (b.berkh ?? 0) > 0, at: at.berkh,
     note: b.berkh ? "Rolled in Shagai" : "Roll it in Shagai",
-    about: b.berkh ? "Your four bones landed horse, sheep, camel and goat: the Dorvon Berkh." : "The rarest roll in Shagai: one of each animal, about 1 roll in 21.",
+    about: b.berkh ? "Your four bones landed horse, sheep, camel and goat: the Dorvon Berkh." : "The rarest roll in Shagai: one of each animal.",
     how: "Roll the Dorvon Berkh in Shagai: horse, sheep, camel and goat in a single throw.",
     link: b.berkh ? undefined : g("/app/games/shagai", "Play Shagai"),
   });
