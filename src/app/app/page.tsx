@@ -87,6 +87,8 @@ export default function AppHome() {
   // Home › My agenda: what you bookmarked in the Agenda that hasn't ended yet, soonest first.
   const saved = useSaved();
   const places = useEventPlaces();
+  // Online events have no poster; their stars come through a social task (same check as the Agenda)
+  const onlineOf = (s: (typeof sessions)[number]) => (places?.[s.id] ? places[s.id].mode === "online" : /^(TenGer Panel|Inside UB Blockchain Week)/.test(s.title));
   const mine = sessions
     .filter((s) => saved.ids.includes(s.id) && (now == null || sessionTime(s).end > now))
     .sort((a, b) => sessionTime(a).start - sessionTime(b).start);
@@ -174,7 +176,7 @@ export default function AppHome() {
                   <b>{s.title}</b>
                   <span>
                     {s.room}{s.room && (starsFor(s) > 0 || me?.attended.includes(s.id)) ? " · " : ""}
-                    {me?.attended.includes(s.id) ? "checked in" : starsFor(s) > 0 && <Link href="/app/scan" className="inline-link">scan the poster for {starsFor(s)} stars</Link>}
+                    {me?.attended.includes(s.id) ? "checked in" : starsFor(s) > 0 && onlineOf(s) ? <Link href="/app/stars" className="inline-link">Social task - online event</Link> : starsFor(s) > 0 && <Link href="/app/scan" className="inline-link">scan the poster for {starsFor(s)} stars</Link>}
                   </span>
                 </div>
               </div>
