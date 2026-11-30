@@ -458,7 +458,7 @@
   .t-pm-cell.is-big { --s: 40px; }
   .t-pm-cell.is-partner { aspect-ratio: 5 / 4; --s: 35px; }
   .t-pm-cell.is-partner .t-pm-name { padding: 0 8px 8px; }
-  .t-pm-cell.is-partner .t-pm-name b { font-size: 11.5px; }
+  .t-pm-cell.is-partner .t-pm-name b { font-size: 11.5px; line-height: 1.15; white-space: normal; }
   .t-pm-cell.is-powered::before { width: 60%; }
   .t-pm-name { padding: 0 8px 9px; justify-content: center; }
   .t-pm-name b { font-size: 11.5px; text-align: center; }
