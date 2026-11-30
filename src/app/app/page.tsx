@@ -17,6 +17,7 @@ import { useSaved } from "@/lib/saved";
 import { useEventPlaces } from "@/lib/eventPlaces";
 import { IsoArt } from "@/components/iso/IsoArt";
 import stopwatchArt from "@/components/iso/figures/minis/stopwatch";
+import { WeekCube } from "@/components/WeekCube";
 import { PartnerWheel, PinnedPartners } from "@/components/PartnerWheel";
 import { AppGuide } from "@/components/AppGuide";
 
@@ -100,15 +101,11 @@ export default function AppHome() {
       {/* floats above the tab bar: the browser only offers install a moment after load, so inline it pushed the page down */}
       <div className="install-float"><InstallPrompt app="attendee" /></div>
 
-      <section className="countdown">
+      <section className={`countdown${phase === "during" ? " has-cube" : ""}`}>
+        {phase === "during" ? <WeekCube /> : (<>
         <IsoArt mini={stopwatchArt} width={150} className="countdown-art" />
         <div style={{ position: "relative" }}>
-          {phase === "during" ? (
-            <>
-              <h2>The week is on.</h2>
-              <p>{live.length ? `${live.length} thing${live.length > 1 ? "s" : ""} happening right now.` : "Between sessions — grab a tea."}</p>
-            </>
-          ) : phase === "after" ? (
+          {phase === "after" ? (
             <>
               <h2>Баярлалаа. That was the week.</h2>
               <p>Thank you for building it with us. See you next year.</p>
@@ -120,6 +117,7 @@ export default function AppHome() {
             </>
           )}
         </div>
+        </>)}
         {(phase === "before" || phase === "loading") && <Countdown now={now} />}
         <PinnedPartners />
       </section>
