@@ -112,6 +112,7 @@ export function PartnerWheel() {
     const el = stage.current;
     if (!el || !slots.length) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const touch = window.matchMedia("(hover: none), (pointer: coarse)").matches; // no blur on phones: it costs too much memory there
 
     let R = 300;          // ring radius, px
     let rot = 0;          // current angle, deg
@@ -142,10 +143,11 @@ export function PartnerWheel() {
         if (!c) return;
         const a = norm(ang[i] + rot);
         const d = Math.abs(a);
-        const blur = Math.min(6, Math.max(0, (d - half[i]) / STEP) * 1.6);
+        const blur = touch ? 0 : Math.min(6, Math.max(0, (d - half[i]) / STEP) * 1.6);
         c.style.transform = `rotateY(${a}deg) translateZ(${R}px)`;
         c.style.opacity = d > 95 ? "0" : String(Math.max(0, 1 - Math.pow(d / 100, 2)));
         c.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "";
+        c.style.visibility = d > 95 ? "hidden" : "";
         c.style.zIndex = String(200 - Math.round(d));
         c.style.pointerEvents = d > 70 ? "none" : "";
         c.tabIndex = d < half[i] ? 0 : -1;
