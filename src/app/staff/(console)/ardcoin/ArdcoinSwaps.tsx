@@ -1,11 +1,12 @@
 "use client";
 
-// Crew → ARDCoin (/staff/ardcoin): everyone who swapped 1,000★ for ARDCoin (0074). Leads export the list for ARD, then mark
-// each one sent once ARD have transferred. Cancelling refunds the stars.
+// Crew → ARDCoin (/staff/ardcoin): everyone who swapped 1,000★ for ARDCoin (0074). Admins export the list for ARD, then mark
+// each one sent once ARD have transferred; leads only look (0134). Cancelling refunds the stars.
 import { useEffect, useState } from "react";
 import { Check, Download, Search, X } from "lucide-react";
 import { api } from "@/lib/me";
 import { site } from "@/data/site";
+import { useStaff } from "@/components/StaffShell";
 
 type Swap = {
   id: string; fullName: string; ardPhone: string; acoAddress: string | null; stars: number; coins: number;
@@ -27,16 +28,18 @@ function csv(rows: Swap[]) {
 
 // The page: title + the list (leads and admins; the database refuses anyone else).
 export function ArdcoinView() {
+  const admin = useStaff().role === "admin";
   return (
     <>
       <h1 className="app-h1">ARDCoin</h1>
-      <p className="app-sub">Swap form submissions. Export for ARD, then mark each one sent.</p>
+      <p className="app-sub">Swap form submissions.{admin && " Export for ARD, then mark each one sent."}</p>
       <ArdcoinSwaps />
     </>
   );
 }
 
 function ArdcoinSwaps() {
+  const admin = useStaff().role === "admin"; // leads only look (0134)
   const [data, setData] = useState<Data | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
@@ -111,13 +114,13 @@ function ArdcoinSwaps() {
               <code>{s.ardPhone}</code>
               <small>{s.pass} · {when(s.at)}{s.crew ? " · crew test (not sent to ARD)" : ""}</small>
             </div>
-            {s.status === "pending" ? (
+            {s.status === "pending" && admin ? (
               <div className="aco-row-act">
                 <button className="btn btn-primary" disabled={!!busy} onClick={() => set(s.id, "sent")}><Check size={16} /> Sent</button>
                 <button className="btn btn-ghost" disabled={!!busy} onClick={() => set(s.id, "cancelled")}>Cancel · refund</button>
               </div>
             ) : (
-              <em className="aco-row-state">{s.status === "sent" ? `Sent ${when(s.doneAt)}` : "Cancelled"}</em>
+              <em className="aco-row-state">{s.status === "pending" ? "Waiting" : s.status === "sent" ? `Sent ${when(s.doneAt)}` : "Cancelled"}</em>
             )}
           </article>
         ))}

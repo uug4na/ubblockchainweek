@@ -259,7 +259,7 @@ export default function StaffScan() {
                     (rewards === null
                       ? "Loading rewards…"
                       : rewards.length === 0
-                        ? "No rewards yet — a lead sets them up under Rewards."
+                        ? "No rewards yet — an admin sets them up under Rewards."
                         : `Scan a Passport to give “${reward?.title}” (+${reward?.stars}).`)}
                 </span>
               </div>

@@ -66,7 +66,7 @@ function EventControls({ p, title, radius, onData }: { p: Poster; title: string;
     <div className="ev-ctl no-print">
       <div className="seg-ctl ev-modes" role="radiogroup" aria-label="Where it happens" style={{ ["--n" as string]: 3, ["--i" as string]: modes.findIndex((m) => m.id === p.mode) }}>
         {modes.map((m) => (
-          <button key={m.id} type="button" role="radio" aria-checked={p.mode === m.id} className={p.mode === m.id ? "is-on" : undefined} disabled={!!busy} onClick={() => p.mode !== m.id && act("mode", { mode: m.id })}>{m.label}</button>
+          <button key={m.id} type="button" role="radio" aria-checked={p.mode === m.id} className={p.mode === m.id ? "is-on" : undefined} disabled={!!busy || !admin} onClick={() => p.mode !== m.id && act("mode", { mode: m.id })}>{m.label}</button>
         ))}
       </div>
 
@@ -82,9 +82,9 @@ function EventControls({ p, title, radius, onData }: { p: Poster; title: string;
               <MapIcon size={16} /> {p.pinned ? "Move on map" : "Set on map"}
             </button>
           )}
-          <button type="button" className={`btn ${p.pinned || admin ? "btn-ghost" : "btn-primary"}`} disabled={!!busy} onClick={() => (p.pinned && sure !== "pin" ? ask("pin") : act("pin"))}>
+          {admin && <button type="button" className="btn btn-ghost" disabled={!!busy} onClick={() => (p.pinned && sure !== "pin" ? ask("pin") : act("pin"))}>
             {busy === "pin" ? "Finding you…" : sure === "pin" ? "Tap again: I'm at the venue" : p.pinned ? "Re-pin here" : "Pin: I'm here"}
-          </button>
+          </button>}
         </div>
       )}
 
@@ -103,7 +103,7 @@ function EventControls({ p, title, radius, onData }: { p: Poster; title: string;
       )}
 
       <div className="ev-actions">
-        {inRoom && (
+        {inRoom && admin && (
           <button type="button" className="link-btn" disabled={!!busy} onClick={() => (sure === "reset" ? act("reset") : ask("reset"))}>
             <RefreshCw size={14} /> {sure === "reset" ? "Tap again: old QR stops working" : "New QR"}
           </button>
@@ -130,6 +130,7 @@ function EventControls({ p, title, radius, onData }: { p: Poster; title: string;
 // One poster per event, for its door. The QR is a link to the app's scan page, so a phone's
 // built-in camera works as well as the in-app scanner. A scan only counts at the event's pinned place.
 export function PostersView() {
+  const admin = useStaff().role === "admin"; // leads only look (0134)
   const [day, setDay] = useState(days[0].date);
   const [data, setData] = useState<Res | null>(null);
   const [error, setError] = useState("");
@@ -149,7 +150,7 @@ export function PostersView() {
         <div>
           <span className="eyebrow">Session posters</span>
           <h1 className="app-h1">Posters</h1>
-          <p className="muted">Each poster only works at its event&apos;s place. Pin it standing there. Online events: paste the live link and it becomes a Watch live task.</p>
+          <p className="muted">Each poster only works at its event&apos;s place.{admin && " Pin it standing there."} Online events: paste the live link and it becomes a Watch live task.</p>
         </div>
         <PrintButton />
       </div>

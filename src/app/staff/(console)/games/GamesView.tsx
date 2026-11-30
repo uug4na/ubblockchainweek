@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus, X, Check, Handshake, Ticket, Coins, Vote, Dices, Brain } from "lucide-react";
 import { api } from "@/lib/me";
+import { useStaff } from "@/components/StaffShell";
 import { usePolling } from "@/lib/usePolling";
 import { usePersisted } from "@/lib/store";
 import type { Market } from "@/lib/types";
@@ -25,6 +26,7 @@ const n = (v: number) => (Math.abs(v) >= 100_000 ? compact.format(v) : v.toLocal
 export function GamesView() {
   const { data: stats } = usePolling<Stats>("/api/rpc/staff_games", 15_000);
   const { data, error, setData } = usePolling<Markets>("/api/rpc/staff_markets", 15_000);
+  const admin = useStaff().role === "admin"; // leads only look (0134)
   const [adding, setAdding] = useState(false);
   const [opts, setOpts] = useState(["Yes", "No"]);
   const [err, setErr] = useState("");
@@ -79,7 +81,7 @@ export function GamesView() {
       </div>
 
       {tab === "predict" && (<>
-      {!adding && <button className="btn btn-clay btn-lg wide gm-new" onClick={() => setAdding(true)}><Plus size={18} /> New prediction</button>}
+      {admin && !adding && <button className="btn btn-clay btn-lg wide gm-new" onClick={() => setAdding(true)}><Plus size={18} /> New prediction</button>}
       {adding && (
         <form
           className="panel form"
@@ -123,13 +125,13 @@ export function GamesView() {
           return (
             <article className="market" key={m.id}>
               <div className="market-top">
-                <span className={`market-status s-${m.status}`}>{m.status === "open" ? `closes ${when(m.closesAt)}` : "closed — tap the right answer"}</span>
+                <span className={`market-status s-${m.status}`}>{m.status === "open" ? `closes ${when(m.closesAt)}` : admin ? "closed — tap the right answer" : "closed"}</span>
                 <span className="muted small">{total} predictions · {m.pools.reduce((n, p) => n + p.stars, 0)}★</span>
               </div>
               <h3>{m.question}</h3>
               <div className="market-options">
                 {m.options.map((o, i) => (
-                  <button key={i} className={`market-opt ${confirm?.id === m.id && confirm.winner === i ? "is-picked" : ""}`} onClick={() => setConfirm({ id: m.id, winner: i })}>
+                  <button key={i} className={`market-opt ${confirm?.id === m.id && confirm.winner === i ? "is-picked" : ""}`} disabled={!admin} onClick={() => setConfirm({ id: m.id, winner: i })}>
                     <i style={{ width: `${total ? (m.pools[i].n / total) * 100 : 0}%` }} />
                     <span>{o}</span>
                     <b>{m.pools[i].n} · {m.pools[i].stars}★</b>
@@ -145,8 +147,8 @@ export function GamesView() {
                 </div>
               ) : (
                 <div className="market-foot">
-                  <span className="muted small">Tap the answer to resolve</span>
-                  <button className="link-btn" disabled={busy} onClick={() => act("cancel", { id: m.id })}>Cancel & refund</button>
+                  <span className="muted small">{admin ? "Tap the answer to resolve" : "An admin resolves it"}</span>
+                  {admin && <button className="link-btn" disabled={busy} onClick={() => act("cancel", { id: m.id })}>Cancel & refund</button>}
                 </div>
               )}
             </article>
@@ -154,7 +156,7 @@ export function GamesView() {
         })}
       </div>
 
-      {data && live.length === 0 && !adding && <div className="panel empty"><Vote size={32} /><p>No predictions running. Open one with New prediction.</p></div>}
+      {data && live.length === 0 && !adding && <div className="panel empty"><Vote size={32} /><p>No predictions running.{admin && " Open one with New prediction."}</p></div>}
 
       <div style={{ marginTop: 16 }}><GameBoard game="predict" icon={<Vote size={32} />} /></div>
 

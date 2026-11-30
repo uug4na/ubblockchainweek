@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ExternalLink, FileText, FolderGit2, Play, Search, Users, X, Globe } from "lucide-react";
 import { api } from "@/lib/me";
+import { useStaff } from "@/components/StaffShell";
 import { usePolling } from "@/lib/usePolling";
 import { supabase } from "@/lib/supa/client";
 import { HackChat } from "@/components/HackChat";
@@ -23,6 +24,7 @@ async function openFile(path: string) {
 }
 
 export function HackView() {
+  const admin = useStaff().role === "admin"; // leads only look (0134)
   const { data, error, setData } = usePolling<{ teams: Row[] }>("/api/rpc/staff_hack", 30_000);
   const [tab, setTab] = useState<"teams" | "chat">("teams");
   const [q, setQ] = useState("");
@@ -64,7 +66,7 @@ export function HackView() {
         <button type="button" role="tab" aria-selected={tab === "chat"} className={`seg ${tab === "chat" ? "is-on" : ""}`} onClick={() => setTab("chat")}>Group chat</button>
       </div>
 
-      {tab === "chat" ? <HackChat side="staff" /> : (
+      {tab === "chat" ? <HackChat side="staff" readOnly={!admin} /> : (
         <>
           <div className="shift hk-shift" style={{ marginBottom: 16 }}>
             <div><b>{data ? count("registered") : "–"}</b><span>registered</span></div>
@@ -72,11 +74,13 @@ export function HackView() {
             <div><b>{data ? count("final") : "–"}</b><span>final 10</span></div>
             <div><b>{data ? count("out") : "–"}</b><span>out</span></div>
           </div>
+          {admin && (<>
           <p className="muted small">Set each selected team&apos;s stage, then close the stage: every team left behind moves out.</p>
           <div className="hk-cuts">
             <button type="button" className="btn btn-ghost" disabled={busy || !count("registered")} onClick={() => cut("top20")}>Close stage 1</button>
             <button type="button" className="btn btn-ghost" disabled={busy || !(count("registered") + count("top20"))} onClick={() => cut("final")}>Close stage 2</button>
           </div>
+          </>)}
           <div className="search" style={{ margin: "16px 0" }}>
             <Search size={18} />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Team, project, code or member" aria-label="Search teams" inputMode="search" />
@@ -117,7 +121,7 @@ export function HackView() {
                   )}
                   <label className="hk-stage-pick">
                     <span>Stage</span>
-                    <select value={t.stage} disabled={busy} onChange={(e) => act("stage", { id: t.id, stage: e.target.value })}>
+                    <select value={t.stage} disabled={busy || !admin} onChange={(e) => act("stage", { id: t.id, stage: e.target.value })}>
                       {STAGES.map((s) => <option key={s} value={s}>{stageLabel[s]}</option>)}
                     </select>
                   </label>

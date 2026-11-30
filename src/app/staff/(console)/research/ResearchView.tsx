@@ -6,6 +6,7 @@ import { usePolling } from "@/lib/usePolling";
 import { HackChat } from "@/components/HackChat";
 import { supabase } from "@/lib/supa/client";
 import { api } from "@/lib/me";
+import { useStaff } from "@/components/StaffShell";
 import { site } from "@/data/site";
 import { rcThemes } from "@/data/researchCall";
 
@@ -23,6 +24,7 @@ const topic = (i: number) => (i === 6 ? "Related topic" : rcThemes[i - 1]?.title
 const words = (s: string) => (s.trim() ? s.trim().split(/\s+/).length : 0);
 
 export function ResearchView() {
+  const look = useStaff().role === "lead"; // leads only look (0134); reviewers and admins work here
   const { data, error, setData } = usePolling<{ items: Item[]; stars?: number }>("/api/rpc/staff_research", 60_000);
   const [busy, setBusy] = useState<number | null>(null);
   const [tab, setTab] = useState<"list" | "chat">("list");
@@ -76,7 +78,7 @@ export function ResearchView() {
         <button type="button" role="tab" aria-selected={tab === "chat"} className={`seg ${tab === "chat" ? "is-on" : ""}`} onClick={() => setTab("chat")}>Group chat</button>
       </div>
 
-      {tab === "chat" ? <HackChat side="staff" room="research" /> : (<>
+      {tab === "chat" ? <HackChat side="staff" room="research" readOnly={look} /> : (<>
 
       <div className="shift" style={{ marginBottom: 16 }}>
         <div><b>{data?.items.length ?? "–"}</b><span>registered</span></div>
@@ -114,7 +116,7 @@ export function ResearchView() {
               )}
               {r.qualified
                 ? <p className="rs-meta"><BadgeCheck size={14} /> Qualified {when(r.qualified)} · reward paid</p>
-                : <button type="button" className="btn btn-primary rs-pdf" disabled={busy === r.id} onClick={() => qualify(r)}>{busy === r.id ? "…" : `Qualify · +${data?.stars ?? 150}★`}</button>}
+                : !look && <button type="button" className="btn btn-primary rs-pdf" disabled={busy === r.id} onClick={() => qualify(r)}>{busy === r.id ? "…" : `Qualify · +${data?.stars ?? 150}★`}</button>}
             </article>
           ))}
         </div>

@@ -17,7 +17,7 @@ export type HackPin = { id: number; name: string; crew: boolean; body: string };
 const time = (ms: number) => new Date(ms).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: site.tz });
 
 /** header: the thread's header content (app side); the pinned bar joins it in one sticky strip. */
-export function HackChat({ side, header, room = "hack" }: { side: "app" | "staff"; header?: React.ReactNode; room?: "hack" | "research" }) {
+export function HackChat({ side, header, room = "hack", readOnly = false }: { side: "app" | "staff"; header?: React.ReactNode; room?: "hack" | "research"; readOnly?: boolean }) {
   const fn = `${side === "app" ? "app" : "staff"}_${room}_chat`;
   const [msgs, setMsgs] = useState<HackMsg[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -30,7 +30,7 @@ export function HackChat({ side, header, room = "hack" }: { side: "app" | "staff
   const [pinAt, setPinAt] = useState(0); // which pin the bar shows
   const [flash, setFlash] = useState(0); // message highlighted after a jump
   const [picked, setPicked] = useState(0); // console: message whose Pin/Unpin action is open
-  const crew = side === "staff";
+  const crew = side === "staff" && !readOnly; // readOnly: crew leads only read (0134)
 
   const add = useCallback((more: HackMsg[]) => {
     if (!more.length) return;
@@ -232,7 +232,7 @@ export function HackChat({ side, header, room = "hack" }: { side: "app" | "staff
         ))}
         <div ref={end} />
       </div>
-      <form className="chat-compose" onSubmit={send}>
+      {!readOnly && (<form className="chat-compose" onSubmit={send}>
         {waiting ? (
           <p className="chat-note" role="status">Slow down a little · send again in {Math.ceil((waitUntil - now) / 1000)}s</p>
         ) : error && <p className="chat-note is-bad">{error}</p>}
@@ -253,7 +253,7 @@ export function HackChat({ side, header, room = "hack" }: { side: "app" | "staff
             {launching && <SendBurst />}
           </button>
         </div>
-      </form>
+      </form>)}
     </div>
   );
 }
