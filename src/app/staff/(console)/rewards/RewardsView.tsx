@@ -68,7 +68,8 @@ export function RewardsView() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [origin, setOrigin] = useState("");
-  const cap = can(me, "admin") ? 500 : 100;
+  const admin = can(me, "admin"); // leads only look (0134)
+  const cap = admin ? 500 : 100;
 
   useEffect(() => setOrigin(window.location.origin), []);
   // Opened from Home as /staff/rewards?show=<id>: go straight to that reward's QR.
@@ -129,7 +130,7 @@ export function RewardsView() {
           <h1 className="app-h1">Rewards</h1>
           <p className="muted">Once per person. Tap a reward to show its QR.</p>
         </div>
-        {!adding && <button className="btn btn-clay btn-lg" onClick={() => setAdding(true)}><Plus size={18} /> New reward</button>}
+        {admin && !adding && <button className="btn btn-clay btn-lg" onClick={() => setAdding(true)}><Plus size={18} /> New reward</button>}
       </div>
       {(err || error) && <p className="form-error" role="alert">{err || error}</p>}
 
@@ -139,7 +140,7 @@ export function RewardsView() {
       )}
 
       {data && live.length === 0 && !adding && (
-        <div className="panel empty"><Star size={34} /><p>No rewards yet. Make one for each booth, game or activity.</p></div>
+        <div className="panel empty"><Star size={34} /><p>No rewards yet.{admin && " Make one for each booth, game or activity."}</p></div>
       )}
 
       <div className="rw-list">
@@ -166,8 +167,8 @@ export function RewardsView() {
                 ) : (
                   <>
                     <button className="btn btn-primary" onClick={() => setShowId(r.id)}><QrIcon size={16} /> Show QR</button>
-                    <Link className="btn btn-ghost" href={`/staff/scan?station=reward&reward=${encodeURIComponent(r.id)}`}><ScanLine size={16} /> Give</Link>
-                    <button className="btn btn-ghost rw-end" onClick={() => setEnding(r.id)} aria-label={`End ${r.title}`}>End</button>
+                    {admin && <Link className="btn btn-ghost" href={`/staff/scan?station=reward&reward=${encodeURIComponent(r.id)}`}><ScanLine size={16} /> Give</Link>}
+                    {admin && <button className="btn btn-ghost rw-end" onClick={() => setEnding(r.id)} aria-label={`End ${r.title}`}>End</button>}
                   </>
                 )}
               </div>
@@ -183,7 +184,7 @@ export function RewardsView() {
             {ended.map((r) => (
               <div className="rw-ended-row" key={r.id}>
                 <span className="rw-main"><b>{r.title}</b><small>+{r.stars}★ · {r.claims.toLocaleString("en-US")} claimed</small></span>
-                <button className="btn btn-ghost" disabled={busy} onClick={() => post({ action: "active", id: r.id, active: true })}><RotateCcw size={15} /> Reopen</button>
+                {admin && <button className="btn btn-ghost" disabled={busy} onClick={() => post({ action: "active", id: r.id, active: true })}><RotateCcw size={15} /> Reopen</button>}
               </div>
             ))}
           </div>

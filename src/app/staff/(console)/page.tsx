@@ -205,7 +205,7 @@ export default function StaffHome() {
 
       {lead && <SeatsSoon now={now} />}
       <NowNext now={now} />
-      {can(me, "admin") && <LiveRewards />}
+      {lead && <LiveRewards />}
 
       {data?.admin && (
         <Link href="/staff/insights" className="kpis kpis-3 kpis-link">
