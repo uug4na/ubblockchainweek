@@ -102,7 +102,13 @@ export default function AppHome() {
       <div className="install-float"><InstallPrompt app="attendee" /></div>
 
       <section className={`countdown${phase === "during" ? " has-cube" : ""}`}>
-        {phase === "during" ? <WeekCube /> : (<>
+        {phase === "during" ? (<>
+        <WeekCube />
+        <div className="week-text">
+          <h2>Join events, earn stars.</h2>
+          <p>Scan posters, do tasks and swap your stars for merch or ARDCoin.</p>
+        </div>
+        </>) : (<>
         <IsoArt mini={stopwatchArt} width={150} className="countdown-art" />
         <div style={{ position: "relative" }}>
           {phase === "after" ? (

@@ -1,6 +1,6 @@
 "use client";
 
-// App Home, during the week (owner, 30 Nov): the venue screens' partner cube in place of "The week is on". It scrambles,
+// App Home, during the week (owner, 30 Nov): the venue screens' partner cube small, in the corner of the week card. It scrambles,
 // solves and loops (12 s). A small video, not live 3D: Home ran iPhones out of graphics memory. It plays only while on
 // screen; with reduced motion, data saver or Low Power Mode the still stays. Source: UBW/2026 print/14 Screen (12 s cube).
 import { useEffect, useRef } from "react";
