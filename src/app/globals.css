@@ -4338,6 +4338,24 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 @media (min-width: 861px) { .now-card { padding: 22px 28px 24px; } .now-card strong { font-size: 30px; max-width: calc(100% - 220px); } .app-shell .now-card .now-art.iso { height: 124px; right: 32px; bottom: 20px; } }
 @media (prefers-reduced-motion: reduce) { .now-fill { transition: none; } }
 
+/* Home › Up next (UpNextCards.tsx, owner 1 Dec): the next event that pays stars, as a ticket. White body (countdown,
+   title, place), lime stub with the reward, notched where they meet. Distinct from the lime Happening now card. */
+.next { display: grid; gap: 10px; margin-top: 10px; }
+.next-card { --nk: #02073a; --stub: 92px; display: grid; grid-template-columns: 1fr var(--stub); border-radius: var(--r); color: var(--nk); text-decoration: none;
+  -webkit-mask: radial-gradient(circle 9px at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 9px at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+.next-body { display: grid; justify-items: start; align-content: start; min-width: 0; padding: 16px 18px 16px 20px; background: #fff; border-right: 2px dashed rgba(2, 7, 58, .22); }
+.next-top { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.next-card strong { margin-top: 8px; font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: -.015em; text-wrap: balance; }
+.next-where { margin-top: 4px; font-size: 14px; color: rgba(2, 7, 58, .68); font-variant-numeric: tabular-nums; }
+.next-how { display: inline-flex; align-items: center; gap: 2px; margin-top: 12px; font-size: 13px; font-weight: 600; }
+.next-stub { display: grid; place-content: center; justify-items: center; gap: 2px; background: var(--lime); color: var(--nk); }
+.next-stub b { font-size: 30px; line-height: 1; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.next-stub small { font-size: 12px; font-weight: 600; }
+.next-card:hover .next-body { background: #f1f4ff; }
+.next-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (min-width: 861px) { .next-card { --stub: 120px; } .next-body { padding: 20px 28px; } .next-card strong { font-size: 24px; } .next-stub b { font-size: 36px; } }
+
 @media (max-width: 360px) { .week-cube img, .week-cube video { left: -25%; width: 125%; } }  /* scaled to .8 there: the grid still reaches the left edge */
 
 /* light mode: the week card's cube video has its own white version (week-cube-light) */

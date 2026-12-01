@@ -20,6 +20,7 @@ import stopwatchArt from "@/components/iso/figures/minis/stopwatch";
 import { WeekCube } from "@/components/WeekCube";
 import { PartnerWheel, PinnedPartners } from "@/components/PartnerWheel";
 import { NowCards } from "@/components/NowCards";
+import { UpNextCards } from "@/components/UpNextCards";
 import { AppGuide } from "@/components/AppGuide";
 
 const start = new Date(site.startISO).getTime();
@@ -134,6 +135,7 @@ export default function AppHome() {
       <PartnerWheel />
 
       <NowCards live={live} now={now} attended={me?.attended ?? []} online={onlineOf} />
+      <UpNextCards sessions={sessions} now={now} attended={me?.attended ?? []} online={onlineOf} />
 
       {/* PC (>=1100px): main column left, shortcuts rail right. Phones: the wrappers vanish (display: contents). */}
       <div className="desk is-home">

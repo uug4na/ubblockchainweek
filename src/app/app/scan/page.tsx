@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CircleCheck, CircleAlert, UserPlus, Star, Handshake } from "lucide-react";
-import { getSpot } from "@/lib/geo";
 import { QrScanner } from "@/components/QrScanner";
 import { AuthPanel } from "@/components/AuthPanel";
 import { api, setMe, useMe, type Me } from "@/lib/me";
@@ -56,9 +55,8 @@ export default function ScanPage() {
           haptic.success();
           return;
         }
-        // event posters only count at the event's place: ask the phone where it is first
-        const spot = scanned.kind === "event" ? await getSpot() : null;
-        const res = await api<Me & { result: { session?: string; reward?: string; entry?: boolean; title?: string; stars: number; already: boolean; at?: number } }>("/api/me/checkin", { code: text, ...spot });
+        // owner, 1 Dec: no location check on poster scans any more (0147); the Agenda map stays
+        const res = await api<Me & { result: { session?: string; reward?: string; entry?: boolean; title?: string; stars: number; already: boolean; at?: number } }>("/api/me/checkin", { code: text });
         setMe(res);
         if (res.result.reward) {
           setResult({ kind: "checkin", title: res.result.title ?? "Reward", room: "Reward", stars: res.result.stars, already: res.result.already });
