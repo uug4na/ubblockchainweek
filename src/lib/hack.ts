@@ -29,8 +29,8 @@ export const stageLabel: Record<Stage, string> = { registered: "Stage 1 · Propo
 
 // The three stages as the app shows them (step = 1-based index; "out" shows no step).
 export const steps = [
-  { label: "Бүртгэл", when: "11/30 хүртэл" },
-  { label: "Финалын багууд", when: "12/01" },
+  { label: "Бүртгэл", when: "12/01 хүртэл" },
+  { label: "Финалын багууд", when: "12/02" },
   { label: "Финал", when: "12/03" },
 ];
 export const stepOf: Record<Stage, number> = { registered: 1, top20: 2, final: 3, out: 0 };

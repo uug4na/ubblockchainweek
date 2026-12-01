@@ -23,7 +23,7 @@ export const rcPaper = [
   "Identify estimates and assumptions wherever they materially affect the findings.",
 ];
 
-export const rcDeadline = { date: "Monday, 30 November 2026", time: "23:59 Ulaanbaatar time (UTC+8)" };
+export const rcDeadline = { date: "Tuesday, 1 December 2026", time: "23:59 Ulaanbaatar time (UTC+8)" };
 
 export const rcCriteria = [
   "Clarity and relevance of the research question",

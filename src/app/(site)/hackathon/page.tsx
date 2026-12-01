@@ -188,7 +188,7 @@ export default function HackathonPage() {
         <div className="t-wrap t-soon-grid">
           <div>
             <span className="t-soon-badge"><i />Бүртгэл нээлттэй</span>
-            <h2 className="t-title t-title-sm">UB Hack 2026<span>11/30 23:59 хүртэл</span></h2>
+            <h2 className="t-title t-title-sm">UB Hack 2026<span>12/01 23:59 хүртэл</span></h2>
             <p>Багаа attendee app-д бүртгүүлж, санаагаа тэндээс бичгээр илгээнэ.</p>
             <div className="t-soon-actions">
               <Link href="/app/hack" className="t-btn t-btn-fill">Attendee app-д бүртгүүлэх <ArrowRight size={16} /></Link>
