@@ -140,7 +140,10 @@ export default function ScanPage() {
       <p className="app-sub">Session posters, rewards, friends.</p>
 
       <div className="scan-layout">
-        <QrScanner onResult={handle} busy={busy} manualLabel="Or type the code" manualPlaceholder="UBBW:…" />
+        {/* owner, 1 Dec ("scan the new AMA poster and it says already checked in"): the camera kept reading the poster behind
+            the "+50" card and its second read replaced it with "Already checked in". It pauses while a result is shown
+            (errors excepted, so a bad read can be retried); "Scan another" starts it again. */}
+        <QrScanner onResult={handle} busy={busy || (!!result && result.kind !== "error")} manualLabel="Or type the code" manualPlaceholder="UBBW:…" />
 
         <div aria-live="polite">
           {result?.kind === "meet" && (

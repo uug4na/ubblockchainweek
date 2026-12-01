@@ -58,7 +58,8 @@ export function QrScanner({ onResult, busy, manualLabel = "Or type the code", ma
           if (!hit?.data) return;
           const now = Date.now();
           // The same code held in front of the camera shouldn't fire twice.
-          if (hit.data === last.current.text && now - last.current.at < 4000) return;
+          // The window slides while the code stays in view, so a poster held in front of the camera never fires again.
+          if (hit.data === last.current.text && now - last.current.at < 4000) { last.current.at = now; return; }
           last.current = { text: hit.data, at: now };
           haptic.scan();
           cb.current(hit.data);
