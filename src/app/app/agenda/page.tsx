@@ -113,7 +113,7 @@ export default function AgendaPage() {
                             </button>
                           ) : pl.mode === "online" ? (
                             <span className="mini-place is-static"><Radio size={14} aria-hidden /> Online</span>
-                          ) : (
+                          ) : !where && s.invite ? null : (   // invite-only with no place shown (Roundtable #1, owner 1 Dec)
                             <span className="mini-place is-static"><MapPin size={14} aria-hidden /> {where || "Place to be announced"}</span>
                           )
                         )}
@@ -182,7 +182,7 @@ export default function AgendaPage() {
               about: s.about,
               topic: s.description,
               speakers: s.speakers,
-              where: pl?.mode === "online" ? "Online" : where || "Place to be announced",
+              where: pl?.mode === "online" ? "Online" : where || (s.invite ? "Invite only" : "Place to be announced"),
               mode: pl?.mode ?? null,
               saved: saved.ids.includes(s.id),
               saves: saveCount(s.id, pl?.saves),
