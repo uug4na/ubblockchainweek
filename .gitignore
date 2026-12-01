@@ -17,3 +17,6 @@ scripts/carousel/uploads/
 supabase/.temp/
 
 .vercel
+
+# stamped by scripts/write-build.mjs on each build
+public/build.json

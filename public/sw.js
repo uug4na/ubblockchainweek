@@ -8,7 +8,7 @@
 const BASE = self.location.pathname.replace(/sw\.js$/, ""); // "/" or "/ubbw-2026/"
 const SLASH = new URL(self.location.href).searchParams.get("slash") === "1"; // static build: folder/index.html URLs
 const STATIC = "ubbw-v3-static"; // hashed files never go stale; an open page may still need an older build's files
-const PAGES = "ubbw-v4-pages";
+const PAGES = "ubbw-v5-pages";
 const ASSETS = "ubbw-v4-assets";
 const KEEP = [STATIC, PAGES, ASSETS];
 const OFFLINE = `${BASE}offline${SLASH ? "/" : ""}`;
@@ -28,7 +28,8 @@ self.addEventListener("activate", (event) => {
       await self.clients.claim();
       if (!stale.length) return;
       for (const c of await self.clients.matchAll({ type: "window" })) {
-        if (new URL(c.url).pathname.replace(/\/$/, "") === `${BASE}app`) c.navigate(c.url).catch(() => {}); // Home only: no forms there
+        // v5 (1 Dec): Scan too, so phones still running the old scan code (it asked for location) load the new one
+        if ([`${BASE}app`, `${BASE}app/scan`].includes(new URL(c.url).pathname.replace(/\/$/, ""))) c.navigate(c.url).catch(() => {}); // no forms there
       }
     })(),
   );

@@ -8,7 +8,37 @@ import { withBase } from "@/lib/base";
 // Mounted once in the root layout.
 export function PwaBoot() {
   useEffect(registerServiceWorker, []);
+  useEffect(watchForNewBuild, []);
   return null;
+}
+
+// Owner, 1 Dec: after a fix shipped, phones that kept the app open (or installed) still ran the old code. When the app
+// comes back to the front, or every 5 minutes while it sits open with nothing being typed, it asks which build is live
+// and reloads once if it is newer than the one running.
+function watchForNewBuild() {
+  const mine = process.env.NEXT_PUBLIC_BUILD;
+  if (process.env.NODE_ENV !== "production" || !mine || mine === "dev") return;
+  let busy = false;
+  const check = async (fromFront: boolean) => {
+    if (busy || document.hidden) return;
+    const typing = document.activeElement?.matches("input, textarea, select, [contenteditable]");
+    if (!fromFront && typing) return;
+    busy = true;
+    try {
+      const r = await fetch(withBase(`/build.json?t=${Date.now()}`), { cache: "no-store" });
+      const live = r.ok ? ((await r.json()) as { id?: string }).id : null;
+      const key = `ubbw.reloaded.${live}`;
+      if (live && live !== mine && !sessionStorage.getItem(key)) {   // once per build, so a lagging CDN can't loop it
+        sessionStorage.setItem(key, "1");
+        location.reload();
+      }
+    } catch {} finally { busy = false; }
+  };
+  const onFront = () => { if (!document.hidden) check(true); };
+  document.addEventListener("visibilitychange", onFront);
+  window.addEventListener("pageshow", onFront);
+  const every = setInterval(() => check(false), 5 * 60_000);
+  return () => { document.removeEventListener("visibilitychange", onFront); window.removeEventListener("pageshow", onFront); clearInterval(every); };
 }
 
 const HIDE_DAYS = 14;
