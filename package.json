@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:https": "next dev --experimental-https",
+    "prebuild": "node scripts/write-build.mjs",
     "build": "next build",
     "deploy": "node scripts/deploy-pages.mjs",
     "db:migrate": "node scripts/db-migrate.mjs",
