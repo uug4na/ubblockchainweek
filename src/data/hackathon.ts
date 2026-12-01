@@ -12,8 +12,8 @@ export const HACK_SECTION_OPEN = true;
 
 // UB Hackathon 2026: Real World Mining. Owner, 27 Nov 2026: the participant brief "Real-World-Mining-2026.pdf"
 // (Оролцогчдын удирдамж, Mongolian) replaces the 18 Nov brief (assay workflows, 100-point scorecard, Mining 101).
-// Text below is the PDF's own wording. Schedule: registration until 30 Nov 23:59 (owner; the PDF says 1 Dec),
-// finalists 1 Dec (owner), one final presentation 3 Dec (PDF). Prizes ₮3M / ₮2M.
+// Text below is the PDF's own wording. Schedule: registration and submissions until 1 Dec 23:59 (owner, 1 Dec; was 30 Nov),
+// finalists 2 Dec (moved with it), one final presentation 3 Dec (PDF). Prizes ₮3M / ₮2M.
 
 export const hackIdea = { title: "Real World Mining", by: "Global MPC", host: "TenGer TV" };
 
@@ -34,8 +34,8 @@ export const hackStats = [
 
 // The registration block at the end of /hackathon.
 export const hackKeyDates = [
-  { label: "Бүртгэл", when: "11/30 23:59 хүртэл" },
-  { label: "Финалын багууд", when: "12/01" },
+  { label: "Бүртгэл", when: "12/01 23:59 хүртэл" },
+  { label: "Финалын багууд", when: "12/02" },
   { label: "Финалын танилцуулга", when: "12/03" },
 ];
 
@@ -105,16 +105,16 @@ export const hackPrizes = [
 export type HackSlot = { time: string; what: string; items?: string[]; scores?: { label: string; pts: number }[]; note?: string; link?: { href: string; label: string } };
 export const hackDays: { date: string; day: string; title: string; slots: HackSlot[] }[] = [
   {
-    date: "11/30", day: "1-р шат", title: "Бүртгэл",
+    date: "12/01", day: "1-р шат", title: "Бүртгэл",
     slots: [
-      { time: "11 дүгээр сарын 30-ны 23:59 хүртэл", what: "Багийн мэдээлэл, төслийн санаагаа бичгээр илгээнэ.",
+      { time: "12 дугаар сарын 1-ний 23:59 хүртэл", what: "Багийн мэдээлэл, төслийн санаагаа бичгээр илгээнэ.",
         link: { href: "/app/hack", label: "Attendee app-д бүртгүүлэх" } },
     ],
   },
   {
-    date: "12/01", day: "2-р шат", title: "Финалын багуудыг сонгох",
+    date: "12/02", day: "2-р шат", title: "Финалын багуудыг сонгох",
     slots: [
-      { time: "12 дугаар сарын 1", what: "Ирүүлсэн санаануудаас найман баг шалгарна. Шалгарсан багууд финалын үзүүлэнгээ бэлтгэнэ." },
+      { time: "12 дугаар сарын 2", what: "Ирүүлсэн санаануудаас найман баг шалгарна. Шалгарсан багууд финалын үзүүлэнгээ бэлтгэнэ." },
     ],
   },
   {

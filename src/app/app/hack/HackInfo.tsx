@@ -24,11 +24,11 @@ export function InfoTabs({ tab, onTab }: { tab: InfoTab; onTab: (t: InfoTab) => 
 }
 
 // Which stage is on today (Ulaanbaatar time), per the Real World Mining schedule (18 Nov):
-// 0 registration (to 30 Nov 23:59), 1 finalists chosen (from 1 Dec), 2 final presentation (3 Dec). Brief, 27 Nov.
+// 0 registration (to 1 Dec 23:59, owner 1 Dec), 1 finalists chosen (from 2 Dec), 2 final presentation (3 Dec). Brief, 27 Nov.
 function stageNow() {
   const now = Date.now();
   if (now >= Date.parse("2026-12-03T00:00:00+08:00")) return 2;
-  if (now >= Date.parse("2026-12-01T00:00:00+08:00")) return 1;
+  if (now >= Date.parse("2026-12-02T00:00:00+08:00")) return 1;
   return 0;
 }
 

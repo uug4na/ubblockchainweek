@@ -49,7 +49,7 @@ function Limits({ used }: { used: number }) {
     { v: `${MAX_WORDS}`, l: "words max, abstract" },
     { v: `${MAX_MB} MB`, l: "PDF only, optional" },
     { v: `${used} / ${MAX_PAPERS}`, l: "papers, this team" },
-    { v: "30 Nov", l: "closes 23:59" },
+    { v: "1 Dec", l: "closes 23:59" },
   ];
   return (
     <ul className="rs-limits" aria-label="Limits">
@@ -398,7 +398,7 @@ export default function ResearchPage() {
             <button className="btn btn-clay wide" onClick={() => go("create")}>Create a research team</button>
             <button className="btn btn-ghost wide" onClick={() => go("join")}>Join with a code</button>
           </div>
-        ) : <div className="panel empty"><p>Registration closed on 30 November at 23:59.</p></div>}
+        ) : <div className="panel empty"><p>Registration closed on 1 December at 23:59.</p></div>}
         </div>
         </div>
       </>
@@ -435,7 +435,7 @@ export default function ResearchPage() {
 
   // team home: where the team is and what's next, then Team · Topics · Papers
   const next = !t.themes.length ? (t.leader ? "Pick your team's topics." : "Your team leader picks the topics.")
-    : !data.items.length ? "Send your paper's abstract before 30 Nov, 23:59."
+    : !data.items.length ? "Send your paper's abstract before 1 Dec, 23:59."
     : `You're registered. The review panel shortlists eight teams for the final on ${rcFinal.short}, ${rcFinal.time}.`;
   return (
     <>

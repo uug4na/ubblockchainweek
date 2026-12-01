@@ -38,8 +38,8 @@ function nextStep(t: Team) {
   if (t.stage === "top20") return "Танай баг финалд шалгарлаа. 12/03-нд шийдлээ танилцуулж, туршилтын загвараа ажиллуулан шүүгчдийн асуултад хариулна.";
   // Stage 1 is the proposal: project name, a short summary and the one-page proposal. Links come later.
   const missing = [!t.title && "төслийн нэр", !t.summary && "товч тайлбар", !t.files.length && "бичгэн танилцуулга"].filter(Boolean) as string[];
-  if (missing.length) return `Дутуу: ${missing.join(", ")}. 11/30 23:59 хүртэл оруулна уу.`;
-  return "Бүгд бэлэн. Финалын найман баг 12/01-нд шалгарна.";
+  if (missing.length) return `Дутуу: ${missing.join(", ")}. 12/01 23:59 хүртэл оруулна уу.`;
+  return "Бүгд бэлэн. Финалын найман баг 12/02-нд шалгарна.";
 }
 
 function Steps({ stage }: { stage: Team["stage"] }) {
@@ -399,7 +399,7 @@ export default function HackPage() {
             <button className="btn btn-ghost wide" onClick={() => go("join")}>Join with a code</button>
           </div>
         ) : (
-          <div className="panel empty"><p>Бүртгэл 11/30-ны 23:59-д хаагдсан.</p></div>
+          <div className="panel empty"><p>Бүртгэл 12/01-ний 23:59-д хаагдсан.</p></div>
         )}
         </div>
         {projectsRow && <div className="desk-rail"><nav className="settings-group">{projectsRow}</nav></div>}
