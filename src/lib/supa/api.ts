@@ -83,9 +83,8 @@ export async function callApi(input: string, init: RequestInit = {}): Promise<Re
     if (s.kind === "reward") return rpc("app_claim_reward", { reward_id: s.id, sig: s.sig });
     if (s.kind === "entry" || s.kind === "door") return err("There's no entrance check-in any more. Scan a session poster.");
     if (s.kind === "meet") return err("That's a live connect code — open it from Scan to connect.");
-    // posters are locked to the event's place: the scan page sends where the phone is
-    const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
-    return rpc("app_checkin", { session_id: s.sessionId, sig: s.sig, lat: num(b.lat), lng: num(b.lng), acc: num(b.acc) });
+    // owner, 1 Dec: posters no longer check where the phone is (0147); lat/lng/acc stay in the signature, unused
+    return rpc("app_checkin", { session_id: s.sessionId, sig: s.sig, lat: null, lng: null, acc: null });
   }
   if (method === "POST" && path === "me/tasks") return rpc("app_task", { task_id: b.taskId, proof: b.proof ?? "", shot: b.shot });
   if (method === "POST" && path === "me/redeem") return rpc("app_redeem", { item_id: b.itemId });

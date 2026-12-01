@@ -44,7 +44,7 @@ const tabsFor = (open: Open): Tab[] => [
       {
         icon: Star, tile: "t-citric", title: "Scan the session poster", line: "Stars for being in the room", href: "/app/scan", go: "Open Scan",
         steps: [
-          "At the event, turn on location and scan the poster.",
+          "At the event, scan the poster.",
           "Scanning opens 30 minutes before the start and closes 30 minutes after the end.",
           `Talks and panels +${TALK}★, hackathon +${HACK}★, AMAs +${AMA}★, workshops +${WORKSHOP}★.`,
           `AMA and workshop stars go to the first ${FIRST_N} people. Sat 5 Dec events pay no stars.`,
