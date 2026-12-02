@@ -2623,6 +2623,8 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .kpis.kpis-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ins-kpis.kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 620px) { .ins-kpis.kpis-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ins-kpis.kpis-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } /* Crew → Games: time played + the four counts (0154) */
+@media (max-width: 860px) { .ins-kpis.kpis-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ins-kpis.kpis-5 > :first-child { grid-column: 1 / -1; } }
 .ins-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .staff-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .staff-grid > .span-2 { grid-column: 1 / -1; }
