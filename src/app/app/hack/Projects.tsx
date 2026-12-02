@@ -9,7 +9,7 @@ export type Projects = {
   show: boolean; revealed: boolean; revealAt: number;
   projects: {
     id: number; tracks: Track[]; final?: boolean; team?: string; title?: string; summary?: string;
-    sourceUrl?: string; demoUrl?: string; siteUrl?: string; members?: number;
+    sourceUrl?: string; demoUrl?: string; siteUrl?: string; members?: number; people?: string[];
   }[];
 };
 
@@ -19,9 +19,9 @@ export function ProjectsView({ data, onBack }: { data: Projects; onBack: () => v
   return (
     <>
       <button type="button" className="back-link game-back hk-back" onClick={onBack}><ChevronLeft size={18} /> Hackathon</button>
-      <h1 className="app-h1">Top 20 projects</h1>
+      <h1 className="app-h1">Top projects</h1>
       <p className="app-sub">
-        {data.revealed ? "The teams that passed stage 1." : `The teams that passed stage 1. Projects are revealed on ${revealDay(data.revealAt)}, when stage 3 starts.`}
+        {data.revealed ? `The ${data.projects.length} teams in the final. They present on 3 Dec.` : `The teams that passed stage 1. Projects are revealed on ${revealDay(data.revealAt)}, when stage 3 starts.`}
       </p>
 
       {!data.revealed && (
@@ -32,9 +32,9 @@ export function ProjectsView({ data, onBack }: { data: Projects; onBack: () => v
         {data.projects.map((p) =>
           data.revealed ? (
             <article className="panel hk-project" key={p.id}>
-              <small>{trackNames(p.tracks)}{p.final ? " · Final 10" : ""}</small>
+              <small>{trackNames(p.tracks)}{p.final ? " · Final" : ""}</small>
               <h2>{p.title || p.team}</h2>
-              <p className="hk-project-team">{p.team}{p.members ? ` · ${p.members} ${p.members === 1 ? "member" : "members"}` : ""}</p>
+              <p className="hk-project-team">{p.team}{p.people?.length ? ` · ${p.people.join(", ")}` : p.members ? ` · ${p.members} ${p.members === 1 ? "member" : "members"}` : ""}</p>
               {p.summary && <p className="hk-project-sum">{p.summary}</p>}
               {(p.sourceUrl || p.demoUrl || p.siteUrl) && (
                 <div className="hk-project-links">

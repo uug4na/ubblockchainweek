@@ -9,6 +9,7 @@ import { TetherRain } from "@/components/TetherRain";
 import { AsciiMpc } from "@/components/AsciiMpc";
 import { MatrixReveal } from "@/components/MatrixReveal";
 import { HackDays } from "@/components/HackDays";
+import { HackFinalists } from "@/components/HackFinalists";
 import { hackCriteria, hackDirections, hackDirectionsNoteShort, hackDirectionsShort, hackExampleShort, hackFacts, hackFinal, hackGoalShort, hackIdea, hackIntro, hackKeyDates, hackPool, hackPrizes, hackReading, hackStats, hackSubmitIntro, hackSubmitQuestions } from "@/data/hackathon";
 
 export const metadata: Metadata = { title: "UB Hack" };
@@ -41,6 +42,20 @@ export default function HackathonPage() {
           <AsciiMpc className="hack-figure" />
         </div>
         <MatrixReveal />
+      </section>
+
+      {/* Финалд шалгарсан 8 баг (owner, 2 Dec), data: hackFinalists in src/data/hackathon.ts */}
+      <section className="t-band band-light hk-tracks hk-finalists" id="finalists">
+        <div className="t-wrap">
+          <header className="hk-head">
+            <div>
+              <p className="t-eyebrow">Хоёр дахь шат</p>
+              <h2 className="t-title">Финалд шалгарсан<span>8 баг</span></h2>
+            </div>
+            <p>12-р сарын 3-нд шийдлээ танилцуулж, туршилтын загвараа шүүгчдэд үзүүлнэ.</p>
+          </header>
+          <HackFinalists />
+        </div>
       </section>
 
       {/* 1. Зорилго ба даалгавар, 2. Санаагаа хэрхэн сонгох вэ? Shortened (owner, 27 Nov); full text in the app. */}

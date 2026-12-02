@@ -375,7 +375,7 @@ export default function HackPage() {
   // Top 20 projects: everyone sees this row once stage 1 has passed (blurred until stage 3, see Projects.tsx).
   if (view === "projects" && projects?.show) return <ProjectsView data={projects} onBack={() => go("home")} />;
   const projectsRow = projects?.show ? (
-    <button onClick={() => go("projects")}><i className="tile t-fushia"><LayoutGrid size={18} /></i><span>Top 20 projects</span><small>{projects.revealed ? projects.projects.length : "Soon"}</small><ChevronRight size={18} /></button>
+    <button onClick={() => go("projects")}><i className="tile t-fushia"><LayoutGrid size={18} /></i><span>Top projects</span><small>{projects.revealed ? projects.projects.length : "Soon"}</small><ChevronRight size={18} /></button>
   ) : null;
 
   const t = data.team;
