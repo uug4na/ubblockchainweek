@@ -12,6 +12,7 @@ export type Badges = {
   hack: "registered" | "top20" | "final" | "out" | null;
   research: boolean;
   researchFinal?: boolean; // author or team member of a Future of Money finalist paper (0156)
+  hackFinal?: boolean; // member of one of the 8 UB Hack finalist teams (0158)
   events: number; // sessions attended (the public card only knows up to 5)
   // Profile-only achievements (0053; worked out from the app's own data until it's applied)
   checkedIn?: boolean;
@@ -43,7 +44,7 @@ export type Badges = {
   flipWins?: number; // coin flips won in total (0087)
   social?: number; // 1 = every social step approved (0085)
   bonus?: boolean; // took the 1,000 stars for earning them all
-  at?: Partial<Record<"speaker" | "crew" | "hack" | "research" | "researchFinal" | "events" | "checkedIn" | "online" | "connections" | "invited"
+  at?: Partial<Record<"speaker" | "crew" | "hack" | "hackFinal" | "research" | "researchFinal" | "events" | "checkedIn" | "online" | "connections" | "invited"
     | "berkh" | "flipStreak" | "flipWins" | "jackpot" | "oracle" | "quizWins" | "quizTop" | "tenger" | "devee" | "deveeTotal"
     | "gamesPlayed" | "gamePeak" | "quizRight" | "scratched"
     | "workshops" | "amas" | "follows" | "engaged" | "social" | "bonus", number>>; // when earned (own badges only)
@@ -55,7 +56,7 @@ export const EVENTS_GOAL = 7; // owner, 18 Nov: a little harder (was 5); keep in
 export type BadgeIcon = LucideIcon | ComponentType<{ size?: number | string; strokeWidth?: number | string; className?: string }>;
 export type Badge = { id: string; label: string; icon: BadgeIcon };
 
-const hackLabel = (s: Badges["hack"]) => (s === "final" ? "Hackathon finalist" : s === "top20" ? "Hackathon top 20" : "Hacker");
+const hackLabel = (s: Badges["hack"]) => (s === "final" || s === "top20" ? "Hackathon finalist" : "Hacker");
 
 // Earned badges, most telling first. Someone with none is an Attendee, so every Passport says who it belongs to.
 export function earned(b: Badges | null | undefined): Badge[] {
@@ -130,6 +131,15 @@ export function achievements(b: Badges, open: Open = {}): Achievement[] {
       note: "Future of Money top 9",
       about: "Your paper made the top 9 of the Future of Money research conference and goes to the final.",
       how: "Given to the authors and team members of the 9 papers the review panel shortlisted, with 150★.",
+    });
+
+  // owner, 2 Dec: members of the 8 UB Hack finalist teams (0158; 150★ paid with it, not part of the 1,000)
+  if (b.hackFinal)
+    list.push({
+      id: "hackFinal", label: "Hackathon finalist", icon: Trophy, done: true, at: at.hackFinal,
+      note: "One of the 8 UB Hack finalists",
+      about: "Your team made the final of the Real World Mining hackathon and presents on 3 Dec.",
+      how: "Given to every member of the 8 teams the jury shortlisted, with 150★.",
     });
 
   const early = !!b.joined && b.joined < WEEK_START;
