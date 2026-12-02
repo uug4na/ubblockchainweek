@@ -5,6 +5,7 @@ import { Search, X, ChevronDown } from "lucide-react";
 import { usePolling } from "@/lib/usePolling";
 import { site } from "@/data/site";
 import { Columns } from "../insights/InsightsView";
+import { useGameTimes, dur, sinceLabel } from "./time";
 
 // Crew → Games → one game (owner, 28 Nov): the Devee board for every other game. Who played, how often, what they
 // put in and won back, and each play. Read-only; staff_game_board(game) (0102) sends every game in one shape.
@@ -13,7 +14,7 @@ type Play = { id: string; pass: string; name: string; email: string | null; at: 
 type Data = { game: GameId; plays: Play[]; generatedAt: number };
 type Player = {
   pass: string; name: string; email: string; plays: Play[]; n: number;
-  stake: number; payout: number; net: number; top: number; last: number;
+  stake: number; payout: number; net: number; top: number; last: number; seconds: number;
 };
 
 // How each game names a play, and the order its results go in the chart.
@@ -42,13 +43,14 @@ const sorts = {
   net: { label: "Most stars up", fn: (a: Player, b: Player) => b.net - a.net },
   down: { label: "Most stars down", fn: (a: Player, b: Player) => a.net - b.net },
   top: { label: "Biggest win", fn: (a: Player, b: Player) => b.top - a.top },
+  time: { label: "Most time", fn: (a: Player, b: Player) => b.seconds - a.seconds },
   last: { label: "Last played", fn: (a: Player, b: Player) => b.last - a.last },
   name: { label: "A–Z", fn: (a: Player, b: Player) => a.name.localeCompare(b.name) },
 } as const;
 type SortId = keyof typeof sorts;
 const PAGE = 50;
 
-function players(plays: Play[]): Player[] {
+function players(plays: Play[], secs: Map<string, number>): Player[] {
   const by = new Map<string, Play[]>();
   for (const p of plays) by.set(p.pass, [...(by.get(p.pass) ?? []), p]);
   return [...by.entries()].map(([pass, ps]) => {
@@ -57,6 +59,7 @@ function players(plays: Play[]): Player[] {
     return {
       pass, name: ps[0].name, email: ps[0].email ?? "", plays: ps, n: ps.length, stake, payout, net: payout - stake,
       top: ps.reduce((m, p) => Math.max(m, (p.payout ?? 0) - p.stake), 0), last: Math.max(...ps.map((p) => p.at)),
+      seconds: secs.get(pass) ?? 0,
     };
   });
 }
@@ -72,6 +75,7 @@ function Detail({ p, g }: { p: Player; g: (typeof GAMES)[GameId] }) {
         <div><b>{num(p.payout)}★</b><span>won back</span></div>
       </div>
       <dl className="att-facts">
+        {p.seconds > 0 && <div><dt>Time played</dt><dd>{dur(p.seconds)}</dd></div>}
         <div><dt>Net</dt><dd className={p.net > 0 ? "gb-up" : p.net < 0 ? "gb-down" : ""}>{signed(p.net)}</dd></div>
         {p.top > 0 && <div><dt>Biggest win</dt><dd>{signed(p.top)}</dd></div>}
         {p.email && <div><dt>Email</dt><dd>{p.email}</dd></div>}
@@ -106,7 +110,14 @@ export function GameBoard({ game, icon }: { game: GameId; icon: React.ReactNode 
   const all = useMemo(() => (data?.game === game ? data.plays : []), [data, game]);
   const days = useMemo(() => [...new Set(all.map((p) => dayKey(p.at)))].sort(), [all]);
   const plays = useMemo(() => all.filter((p) => day === "all" || dayKey(p.at) === day), [all, day]);
-  const list = useMemo(() => players(plays), [plays]);
+  const times = useGameTimes();
+  const timeRows = useMemo(() => (times?.rows ?? []).filter((r) => r.game === game && (day === "all" || r.day === day)), [times, game, day]);
+  const secs = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const r of timeRows) m.set(r.pass, (m.get(r.pass) ?? 0) + r.seconds);
+    return m;
+  }, [timeRows]);
+  const list = useMemo(() => players(plays, secs), [plays, secs]);
 
   if (error) return <div className="panel empty">{icon}<p>{/function|does not exist/i.test(error) ? "These stats need a database update (0102)." : error}</p></div>;
   if (!data || data.game !== game) return <div className="panel empty">{icon}<p>Loading…</p></div>;
@@ -115,6 +126,7 @@ export function GameBoard({ game, icon }: { game: GameId; icon: React.ReactNode 
   const stake = plays.reduce((t, p) => t + p.stake, 0);
   const payout = plays.reduce((t, p) => t + (p.payout ?? 0), 0);
   const kept = stake - payout;
+  const totalSecs = timeRows.reduce((t, r) => t + r.seconds, 0);
   const needle = q.trim().toLowerCase();
   const shown = list
     .filter((p) => !needle || p.name.toLowerCase().includes(needle) || p.pass.toLowerCase().includes(needle) || p.email.toLowerCase().includes(needle))
@@ -135,7 +147,8 @@ export function GameBoard({ game, icon }: { game: GameId; icon: React.ReactNode 
         ))}
       </div>
 
-      <div className="kpis kpis-4 ins-kpis">
+      <div className="kpis kpis-5 ins-kpis">
+        <div><b>{dur(totalSecs)}</b><span>time played{timeRows.some((r) => r.est) ? " (est.)" : ""}{secs.size ? ` · ${dur(totalSecs / secs.size)} each` : ""}</span></div>
         <div><b>{num(list.length)}</b><span>players</span></div>
         <div><b>{num(plays.length)}</b><span>{g.plays}</span></div>
         <div><b>{num(stake)}★</b><span>put in · {num(payout)}★ back</span></div>
@@ -176,7 +189,7 @@ export function GameBoard({ game, icon }: { game: GameId; icon: React.ReactNode 
               <span className="att-avatar" style={{ ["--h" as string]: hue(p.pass) }}>{sort === "plays" && !needle && i < 3 ? `#${i + 1}` : initials(p.name)}</span>
               <span className="att-main">
                 <b>{p.name}</b>
-                <small>{num(p.n)} {p.n === 1 ? g.play : g.plays} · last {when(p.last)}</small>
+                <small>{num(p.n)} {p.n === 1 ? g.play : g.plays}{p.seconds ? ` · ${dur(p.seconds)}` : ""} · last {when(p.last)}</small>
               </span>
               <span className="fl-best"><b className={p.net > 0 ? "gb-up" : p.net < 0 ? "gb-down" : ""}>{signed(p.net)}</b><small>net</small></span>
               <ChevronDown size={18} className="att-chev" />
@@ -186,7 +199,7 @@ export function GameBoard({ game, icon }: { game: GameId; icon: React.ReactNode 
         ))}
       </div>
       {shown.length > limit && <button className="ins-more" onClick={() => setLimit(limit + PAGE)}>Show {Math.min(PAGE, shown.length - limit)} more</button>}
-      <p className="muted small fl-note">Updated {when(data.generatedAt)}. {g.note} Shows the latest 3,000 {g.plays}.</p>
+      <p className="muted small fl-note">Updated {when(data.generatedAt)}. {g.note} {sinceLabel(times?.since)} Shows the latest 3,000 {g.plays}.</p>
     </>
   );
 }

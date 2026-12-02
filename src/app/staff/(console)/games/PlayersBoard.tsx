@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Search, X, ChevronDown, Users } from "lucide-react";
 import { usePolling } from "@/lib/usePolling";
 import { site } from "@/data/site";
+import { useGameTimes, dur, sinceLabel } from "./time";
 
 // Crew → Games → Players (owner, 23 Nov): everyone who played any game, which games and how many times,
 // and the stars they put in and won back. Read-only; staff_game_players (0062).
@@ -23,6 +24,7 @@ const hue = (id: string) => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) 
 const sorts = {
   total: { label: "Most plays", fn: (a: Player, b: Player) => b.total - a.total || b.lastAt - a.lastAt },
   last: { label: "Last played", fn: (a: Player, b: Player) => b.lastAt - a.lastAt },
+  time: { label: "Most time", fn: () => 0 }, // sorted by the time map below
   won: { label: "Most stars won", fn: (a: Player, b: Player) => b.won - b.spent - (a.won - a.spent) },
   name: { label: "A–Z", fn: (a: Player, b: Player) => a.name.localeCompare(b.name) },
 } as const;
@@ -36,6 +38,15 @@ export function PlayersBoard() {
   const [sort, setSort] = useState<SortId>("total");
   const [open, setOpen] = useState<string | null>(null);
   const [limit, setLimit] = useState(PAGE);
+  const times = useGameTimes();
+  // seconds per person per game (0154)
+  const secs = new Map<string, Record<string, number>>();
+  for (const r of times?.rows ?? []) {
+    const m = secs.get(r.id) ?? {};
+    m[r.game] = (m[r.game] ?? 0) + r.seconds;
+    secs.set(r.id, m);
+  }
+  const timeOf = (id: string, g = game) => { const m = secs.get(id) ?? {}; return g === "all" ? Object.values(m).reduce((t, v) => t + v, 0) : m[g] ?? 0; };
 
   if (error) return <div className="panel empty"><Users size={32} /><p>{/function|does not exist/i.test(error) ? "Player stats need a database update (0062)." : error}</p></div>;
   if (!data) return <div className="panel empty"><Users size={32} /><p>Loading…</p></div>;
@@ -46,10 +57,11 @@ export function PlayersBoard() {
   const list = data.filter((p) => plays(p) > 0);
   const shown = list
     .filter((p) => !needle || p.name.toLowerCase().includes(needle) || (p.email ?? "").toLowerCase().includes(needle) || (p.handle ?? "").toLowerCase().includes(needle))
-    .sort(game !== "all" && sort === "total" ? (a, b) => plays(b) - plays(a) : sorts[sort].fn);
+    .sort(sort === "time" ? (a, b) => timeOf(b.id) - timeOf(a.id) : game !== "all" && sort === "total" ? (a, b) => plays(b) - plays(a) : sorts[sort].fn);
   const totalPlays = list.reduce((t, p) => t + plays(p), 0);
   const spent = data.reduce((t, p) => t + p.spent, 0);
   const won = data.reduce((t, p) => t + p.won, 0);
+  const totalSecs = (times?.rows ?? []).filter((r) => game === "all" || r.game === game).reduce((t, r) => t + r.seconds, 0);
 
   return (
     <>
@@ -60,7 +72,8 @@ export function PlayersBoard() {
         ))}
       </div>
 
-      <div className="kpis kpis-4 ins-kpis">
+      <div className="kpis kpis-5 ins-kpis">
+        <div><b>{dur(totalSecs)}</b><span>time played{(times?.rows ?? []).some((r) => r.est && (game === "all" || r.game === game)) ? " (est.)" : ""}</span></div>
         <div><b>{num(list.length)}</b><span>players</span></div>
         <div><b>{num(totalPlays)}</b><span>plays</span></div>
         <div><b>{num(spent)}★</b><span>put in</span></div>
@@ -90,7 +103,7 @@ export function PlayersBoard() {
               <span className="att-avatar" style={{ ["--h" as string]: hue(p.id) }}>{initials(p.name)}</span>
               <span className="att-main">
                 <b>{p.name}</b>
-                <small>{GAMES.filter(([id]) => p.games[id]).map(([id, label]) => `${label} ${p.games[id]}`).join(" · ")}</small>
+                <small>{GAMES.filter(([id]) => p.games[id]).map(([id, label]) => `${label} ${p.games[id]}`).join(" · ")}{timeOf(p.id) ? ` · ${dur(timeOf(p.id))}` : ""}</small>
               </span>
               <span className="fl-best"><b>{num(plays(p))}</b><small>plays</small></span>
               <ChevronDown size={18} className="att-chev" />
@@ -103,7 +116,8 @@ export function PlayersBoard() {
                   <div><b>{num(p.won)}★</b><span>won back</span></div>
                 </div>
                 <dl className="att-facts">
-                  {GAMES.filter(([id]) => p.games[id]).map(([id, label]) => <div key={id}><dt>{label}</dt><dd>{num(p.games[id])} time{p.games[id] === 1 ? "" : "s"}</dd></div>)}
+                  {GAMES.filter(([id]) => p.games[id]).map(([id, label]) => <div key={id}><dt>{label}</dt><dd>{num(p.games[id])} time{p.games[id] === 1 ? "" : "s"}{timeOf(p.id, id) ? ` · ${dur(timeOf(p.id, id))}` : ""}</dd></div>)}
+                  {timeOf(p.id, "all") > 0 && <div><dt>Time played</dt><dd>{dur(timeOf(p.id, "all"))}</dd></div>}
                   <div><dt>Last played</dt><dd>{when(p.lastAt)}</dd></div>
                   {p.email && <div><dt>Email</dt><dd>{p.email}</dd></div>}
                   {p.handle && <div><dt>Handle</dt><dd>@{p.handle}</dd></div>}
@@ -114,7 +128,7 @@ export function PlayersBoard() {
         ))}
       </div>
       {shown.length > limit && <button className="ins-more" onClick={() => setLimit(limit + PAGE)}>Show {Math.min(PAGE, shown.length - limit)} more</button>}
-      <p className="muted small fl-note">Plays: Shagai throws, coin flips, Devee runs, scratch cards, Proof of Meet connections, prediction bets and Quiz Rush entries. Stars put in and won back count every game together.</p>
+      <p className="muted small fl-note">Plays: Shagai throws, coin flips, Devee runs, scratch cards, Proof of Meet connections, prediction bets and Quiz Rush entries. Stars put in and won back count every game together. {sinceLabel(times?.since)}</p>
     </>
   );
 }
