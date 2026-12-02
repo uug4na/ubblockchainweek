@@ -100,7 +100,7 @@ export const sessions: Session[] = [
     "Монголбанкны Ерөнхийлөгчтэй хийх Дефакто ярилцлага. Онлайнаар үзнэ."),
 
   // Thu 3 Dec
-  add("d2", "2026-12-03", "11:00", "15:00", "Эрдэм шинжилгээний хурлын финал: The Future of Money", "Ecosystem", "Talk", "СЭЗИС", "The Future of Money", [],
+  add("d2", "2026-12-03", "11:00", "15:00", "Эрдэм шинжилгээний хурлын финал: The Future of Money", "Ecosystem", "Talk", "СЭЗИС", "The Future of Money", ["Powered by MOST Fintech"],
     "The Future of Money эрдэм шинжилгээний хурлын финал СЭЗИС-д. Шалгарсан багууд илтгэлээ хамгаална. Бүртгэлтэй оролцогчдод."),
   add("c1", "2026-12-03", "12:00", "20:00", "Хакатон Dev Day: Real World Mining · Powered by Global MPC", "Hackathon", "Hack", itPark, "Real World Mining",
     ["Powered by Global MPC"], "Real World Mining хакатоны багууд IT Park-ийн 2 давхарт, 211 тоотод өдөржин бүтээнэ. Бүртгэлтэй багуудад."),

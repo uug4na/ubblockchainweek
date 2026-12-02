@@ -370,6 +370,7 @@ export default function ResearchPage() {
     <>
       <h1 className="app-h1">Research.</h1>
       <p className="app-sub">The Future of Money · final {rcFinal.short}, {rcFinal.time} · ₮3M prize pool</p>
+      <p className="rs-powered"><span>Powered by</span><a href="https://most.mn" target="_blank" rel="noopener noreferrer" aria-label="MOST Fintech"><i className="rs-most" aria-hidden /></a></p>
       <ResearchTabs tab={tab} onTab={(x) => { setTab(x); setView("home"); window.scrollTo({ top: 0 }); }} />
     </>
   );

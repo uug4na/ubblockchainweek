@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { finalists } from "@/data/researchFinalists";
 import { rcFinal } from "@/data/researchCall";
+import { withBase } from "@/lib/base";
 
 // Landing › Top 9 research papers (owner, 2 Dec: "highlight top 8 research submission"; "more unique"; "make it hover open and its 9").
 // A shelf of paper spines: each spine shows its number and the title running up the side; hover (or click / focus) one
@@ -20,6 +21,12 @@ export function ResearchFinalists() {
           <div>
             <p className="t-eyebrow">The Future of Money · Эрдэм шинжилгээний хурал</p>
             <h2 className="t-title t-title-sm" id="rf-title">Top {finalists.length}<span>research papers</span></h2>
+            <p className="rf-powered">
+              <span>Powered by</span>
+              <a href="https://most.mn" target="_blank" rel="noopener noreferrer" aria-label="MOST Fintech">
+                <img src={withBase("/brand/partners/svg/most-white.svg")} alt="" width={140} height={32} />
+              </a>
+            </p>
           </div>
           <div className="rf-meta">
             <p>Shortlisted by the review panel. The authors present at the final and defend their work before the jury.</p>
