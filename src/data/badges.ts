@@ -11,6 +11,7 @@ export type Badges = {
   crew: boolean;
   hack: "registered" | "top20" | "final" | "out" | null;
   research: boolean;
+  researchFinal?: boolean; // author or team member of a Future of Money finalist paper (0156)
   events: number; // sessions attended (the public card only knows up to 5)
   // Profile-only achievements (0053; worked out from the app's own data until it's applied)
   checkedIn?: boolean;
@@ -42,7 +43,7 @@ export type Badges = {
   flipWins?: number; // coin flips won in total (0087)
   social?: number; // 1 = every social step approved (0085)
   bonus?: boolean; // took the 1,000 stars for earning them all
-  at?: Partial<Record<"speaker" | "crew" | "hack" | "research" | "events" | "checkedIn" | "online" | "connections" | "invited"
+  at?: Partial<Record<"speaker" | "crew" | "hack" | "research" | "researchFinal" | "events" | "checkedIn" | "online" | "connections" | "invited"
     | "berkh" | "flipStreak" | "flipWins" | "jackpot" | "oracle" | "quizWins" | "quizTop" | "tenger" | "devee" | "deveeTotal"
     | "gamesPlayed" | "gamePeak" | "quizRight" | "scratched"
     | "workshops" | "amas" | "follows" | "engaged" | "social" | "bonus", number>>; // when earned (own badges only)
@@ -62,7 +63,7 @@ export function earned(b: Badges | null | undefined): Badge[] {
   if (b?.speaker) out.push({ id: "speaker", label: "Speaker", icon: Mic });
   if (b?.crew) out.push({ id: "crew", label: "Crew", icon: Headset });
   if (b?.hack) out.push({ id: "hack", label: hackLabel(b.hack), icon: b.hack === "final" || b.hack === "top20" ? Trophy : Code2 });
-  if (b?.research) out.push({ id: "research", label: "Researcher", icon: GraduationCap });
+  if (b?.research || b?.researchFinal) out.push({ id: "research", label: b.researchFinal ? "Research finalist" : "Researcher", icon: GraduationCap });
   if ((b?.events ?? 0) >= EVENTS_GOAL) out.push({ id: "events", label: `${EVENTS_GOAL}+ events`, icon: CalendarCheck });
   if (!out.length) out.push({ id: "attendee", label: "Attendee", icon: UserRound });
   return out;
@@ -120,6 +121,15 @@ export function achievements(b: Badges, open: Open = {}): Achievement[] {
       id: "crew", label: "Crew", icon: Headset, done: true, at: at.crew, note: "Running the week",
       about: "You helped run UB Blockchain Week 2026: the doors, the desks, the stages and everything in between.",
       how: "Given to the UBBW 2026 crew.",
+    });
+
+  // owner, 2 Dec: the 9 Future of Money finalist papers' authors and teams (0156; 150★ paid with it, not part of the 1,000)
+  if (b.researchFinal)
+    list.push({
+      id: "researchFinal", label: "Research finalist", icon: GraduationCap, done: true, at: at.researchFinal,
+      note: "Future of Money top 9",
+      about: "Your paper made the top 9 of the Future of Money research conference and goes to the final.",
+      how: "Given to the authors and team members of the 9 papers the review panel shortlisted, with 150★.",
     });
 
   const early = !!b.joined && b.joined < WEEK_START;
