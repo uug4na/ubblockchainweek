@@ -63,6 +63,7 @@ export const LOOKS: Record<string, Look> = {
   hackTop: { shape: "octagon", ...C.lime },
   hackFinal: { shape: "scallop", ...C.violet },
   research: { shape: "scallop", ...C.cyan },
+  researchFinal: { shape: "octagon", ...C.klein }, // Future of Money finalist (0156)
   berkh: { shape: "decagon", ...C.violet },
   flip: { shape: "circle", ...C.cyan },
   jackpot: { shape: "octagon", ...C.lime },
