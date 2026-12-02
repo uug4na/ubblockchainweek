@@ -102,10 +102,10 @@ export const sessions: Session[] = [
     ["Powered by Global MPC"], "Real World Mining хакатоны багууд IT Park-ийн 2 давхарт, 211 тоотод өдөржин бүтээнэ. Бүртгэлтэй багуудад."),
   add("g3", "2026-12-03", "15:00", "16:30", "Binance Academy University Tour #2", "Culture & Community", "Talk", "СЭЗИС", "Partnered with Binance Academy",
     ["Binance Academy"], "Binance Academy-тай хамтарсан их сургуулийн аялал СЭЗИС-д. Оюутнуудад блокчэйн, криптог танилцуулна."),
-  add("e5", "2026-12-03", "15:30", "16:30", "AMA 7: Khatun", "Ecosystem", "Talk", "TenGer TV",
+  add("e5", "2026-12-03", "15:30", "16:00", "AMA 7: Khatun studio А. Сайнбилэг", "Ecosystem", "Talk", "TenGer TV",
     "Олон улсын санхүүгийн байгууллагуудын дараагийн сонголт Монгол байх уу?", ["А.Сайнбилиг, Бүтээгдэхүүн хөгжүүлэлтийн зөвлөх, Хатун студийн үүсгэн байгуулагч"],
     `Олон улсын санхүүгийн байгууллагуудын дараагийн сонголт Монгол байх эсэх талаар А.Сайнбилиг ярина. ${ama}`),
-  add("e6", "2026-12-03", "15:30", "16:30", "AMA 8: Global MPC", "Ecosystem", "Talk", "TenGer TV", "RWA in Mining", ["Ж.Дашням, Global MPC"],
+  add("e6", "2026-12-03", "16:00", "16:30", "AMA 8: Global MPC", "Ecosystem", "Talk", "TenGer TV", "RWA in Mining", ["Ж.Дашням, Global MPC"],
     `Уул уурхай дахь бодит хөрөнгийг (RWA) блокчэйнд гаргах тухай Global MPC-ийн Ж.Дашням ярина. ${ama}`),
   { ...add("d5", "2026-12-03", "19:00", "21:00", "Нетворкинг: Stipendium Hungaricum Alumni Networking", "Social", "Social", "Kryptos restaurant", "Stipendium Hungaricum Alumni Networking", [],
     "Stipendium Hungaricum тэтгэлэгт хөтөлбөрийн төгсөгчдийн networking үдэш Kryptos ресторанд."), invite: true }, // poster: Урилгаар · Kryptos
