@@ -14,6 +14,7 @@ import { ProgramAgenda } from "@/components/ProgramAgenda";
 import { ScrollFx } from "@/components/ScrollFx";
 import { Faq } from "@/components/Faq";
 import { PowerFx } from "@/components/PowerFx";
+import { ResearchFinalists } from "@/components/ResearchFinalists";
 
 // Landing page, laid out like token2049.com/dubai: full-bleed hero with a stats strip, a light
 // centred carousel, a bento gallery, a dark "attended by" band, a partner wall, three CTA cards.
@@ -192,6 +193,9 @@ export default function Home() {
 
       {/* ── The full agenda, every session with its description (same component and data as /program) ── */}
       <ProgramAgenda id="agenda" eyebrow={site.dates} title="The program" tabbed />
+
+      {/* ── Top 9 research papers, shortlisted for the Future of Money final (src/data/researchFinalists.ts) ── */}
+      <ResearchFinalists />
 
       {/* ── Partners 2026: centred title + line, one grid of partner cards (host first, tagged), one button ── */}
       <section className="t-band t-partners" id="partners">
