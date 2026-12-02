@@ -88,6 +88,10 @@ export const sessions: Session[] = [
     `Блокчэйн ногоон эдийн засагт ямар боломж нээж байгааг Green Score ярина. ${ama}`),
   add("c7", "2026-12-02", "15:30", "16:30", "AMA 6: Cryptoverse", "Ecosystem", "Talk", "TenGer TV", "Криптогийн эргэн тойронд юу болоод байна?",
     ["Tomskill"], `Крипто салбарт яг одоо юу болж байгааг Tomskill тоймлон ярина. ${ama}`),
+  // MRA Awards 2026 (owner, 2 Dec, from mongolianrestaurants.mn/awards): 19:00 (owner's time; the site gives none), no end time. Invite only, no stars.
+  { ...add("m1", "2026-12-02", "19:00", "", "MRA Awards 2026", "Social", "Social", "Шангри-Ла Улаанбаатар, Ballroom", "Шагнал гардуулах ёслол",
+    ["Монголын Ресторан, Зоогийн Газрын Холбоо"],
+    "Монголын Ресторан, Зоогийн Газрын Холбооны MRA Awards 2026 шагнал гардуулах ёслол Шангри-Ла Улаанбаатарын Ballroom танхимд. Хоол үйлдвэрлэл, үйлчилгээ болон зочлох үйлчилгээний мэргэжлийн сургалтын салбарын шилдгүүдийг 14 номинациар тодруулна."), invite: true },
   add("g2", "2026-12-02", "19:20", "20:30", "Binance Academy University Tour #1", "Culture & Community", "Talk", "МУИС Цахим номын сан, 303 тоот", "Partnered with Binance Academy",
     ["Binance Academy"], "Binance Academy-тай хамтарсан их сургуулийн аялал МУИС-ийн Цахим номын сангийн 303 тоотод. Оюутнуудад блокчэйн, криптог танилцуулна. Холбоо барих: 85586989."),
   add("c5", "2026-12-02", "20:10", "21:00", "Inside UB Blockchain Week #3", "Ecosystem", "Talk", "TenGer TV", "RWA ирээдүй мөн үү?", [],
