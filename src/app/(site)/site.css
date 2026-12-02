@@ -2068,6 +2068,10 @@ html:has(.t-site)::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .rf-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px clamp(32px, 5vw, 80px); align-items: end; margin-bottom: clamp(32px, 4vw, 52px); }
 .rf-head > * { min-width: 0; }
 .rf-head .t-title { margin: 0; }
+/* owner, 2 Dec: the research conference is powered by MOST Fintech (their own white logo, from most.mn) */
+.rf-powered { display: flex; align-items: center; gap: 14px; margin: 22px 0 0; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
+.rf-powered a { display: inline-flex; }
+.rf-powered img { height: 28px; width: auto; }
 .rf-meta > p { margin: 0 0 20px; max-width: 520px; font-size: 16px; line-height: 1.6; color: rgba(255, 255, 255, .75); }
 .rf-meta dl { margin: 0; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 12px clamp(20px, 3vw, 36px); padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .14); }
 .rf-meta dt { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .55); margin-bottom: 4px; }

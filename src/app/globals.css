@@ -3232,6 +3232,10 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .person-note-hint { font-size: 12px; color: var(--label-2); }
 
 /* Staff › Research (ResearchView.tsx) */
+/* owner, 2 Dec: Research is powered by MOST Fintech. Their logo as a mask, so it takes the text colour in light and dark */
+.rs-powered { display: flex; align-items: center; gap: 10px; margin: -4px 0 18px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.rs-powered a { display: inline-flex; color: var(--ink); }
+.rs-most { display: block; width: 105px; height: 24px; background: currentColor; -webkit-mask: url("/brand/partners/svg/most-white.svg") center / contain no-repeat; mask: url("/brand/partners/svg/most-white.svg") center / contain no-repeat; }
 .rs-list { display: grid; gap: 12px; }
 .rs-list .panel + .panel { margin-top: 0; }
 .rs-card { display: grid; gap: 14px; }
