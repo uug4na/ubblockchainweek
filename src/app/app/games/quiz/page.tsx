@@ -57,15 +57,23 @@ function JoinCard({ q, me }: { q: QuizNow | null; me: Me }) {
 }
 
 const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+// The day's question times: rounds line up on multiples of the round length from the epoch (UTC); Ulaanbaatar is UTC+8.
+// e.g. every 180 min inside 10–22 → 11:00, 14:00, 17:00, 20:00 (owner, 2 Dec: four a day, 0155).
+const quizTimes = (every: number, hours = "10-22") => {
+  const [from, to] = hours.split("-").map(Number);
+  const out: string[] = [];
+  for (let m = from * 60; m < to * 60; m++) if ((((m - 8 * 60) % every) + every) % every === 0) out.push(hhmm(m));
+  return out;
+};
 
 function Rules({ q }: { q: QuizNow | null }) {
   const every = q?.everyMin ?? 20;
   const r = q?.rules ?? { entry: ENTRY_FALLBACK, openSec: 90, hours: "10-22", points: [25, 20, 15, 10, 10, 10, 10, 10, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] };
-  const [from, to] = r.hours.split("-").map(Number);
+  const times = quizTimes(every, r.hours);
   const pts = r.points;
   const rows = [
     { icon: Ticket, title: `Join once for ${r.entry}★`, note: "Covers every question until 5 Dec." },
-    { icon: Clock, title: `A new question every ${every} min`, note: `${hhmm(from * 60)}–${hhmm(to * 60 - every)}, Ulaanbaatar time. You get an alert on any screen.` },
+    { icon: Clock, title: `${times.length} questions a day`, note: `${times.join(", ")}, Ulaanbaatar time. You get an alert on any screen.` },
     { icon: Timer, title: `${r.openSec} seconds to answer`, note: "Letters of the answer appear as the clock runs." },
     { icon: Keyboard, title: "Type the answer", note: "One guess a second. Almost right shows “So close!”" },
     { icon: Trophy, title: `First ${pts.length} right answers score`, note: `${pts.slice(0, 3).join(", ")}… down to ${pts[pts.length - 1]}★. Faster = more.` },
@@ -125,7 +133,7 @@ export default function QuizPage() {
     <>
       <Link href="/app/games" className="back-link game-back"><ArrowLeft size={16} /> Games</Link>
       <h1 className="app-h1">Quiz Rush</h1>
-      <p className="app-sub">Every {q?.everyMin ?? 20} min · fastest {round?.spots ?? 20} score</p>
+      <p className="app-sub">{quizTimes(q?.everyMin ?? 20, q?.rules?.hours).length} questions a day · fastest {round?.spots ?? 20} score</p>
 
       {!isPlayer(q) ? (
         q && <JoinCard q={q} me={me} />
