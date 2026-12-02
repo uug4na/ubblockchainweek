@@ -436,7 +436,7 @@ export default function ResearchPage() {
   // team home: where the team is and what's next, then Team · Topics · Papers
   const next = !t.themes.length ? (t.leader ? "Pick your team's topics." : "Your team leader picks the topics.")
     : !data.items.length ? "Send your paper's abstract before 1 Dec, 23:59."
-    : `You're registered. The review panel shortlists eight teams for the final on ${rcFinal.short}, ${rcFinal.time}.`;
+    : `You're registered. The review panel shortlists nine teams for the final on ${rcFinal.short}, ${rcFinal.time}.`;
   return (
     <>
       {head}

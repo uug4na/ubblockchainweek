@@ -2062,3 +2062,50 @@ html:has(.t-site)::-webkit-scrollbar { display: none; width: 0; height: 0; }
 @media (max-width: 640px) { #submit.hk-learn .hk-head > p { display: block; } } /* the brief's intro (4 questions) stays on phones */
 .hk-awards.hk-reading .hk-tech li { padding: clamp(20px, 2.2vw, 26px); border: 0; }
 
+
+/* ── Landing › Top 9 research papers (ResearchFinalists): a shelf of paper spines, hover or click one to open it ── */
+.rf { background: var(--t-navy); color: #fff; scroll-margin-top: var(--hh); }
+.rf-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px clamp(32px, 5vw, 80px); align-items: end; margin-bottom: clamp(32px, 4vw, 52px); }
+.rf-head > * { min-width: 0; }
+.rf-head .t-title { margin: 0; }
+.rf-meta > p { margin: 0 0 20px; max-width: 520px; font-size: 16px; line-height: 1.6; color: rgba(255, 255, 255, .75); }
+.rf-meta dl { margin: 0; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 12px clamp(20px, 3vw, 36px); padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .14); }
+.rf-meta dt { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .55); margin-bottom: 4px; }
+.rf-meta dd { margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; }
+
+/* --n = number of papers; the open page is sized to its final width up front (container units), so its text never
+   reflows or clips while the shelf animates, at any screen width */
+.rf-shelf { --n: 9; --open: calc((100cqw - (var(--n) - 1) * 8px) * 7 / (var(--n) + 6)); container-type: inline-size; list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; height: clamp(380px, 34vw, 460px); }
+.rf-shelf li { flex: 1 1 0; min-width: 0; transition: flex-grow .55s cubic-bezier(.2, .8, .2, 1); }
+.rf-shelf li.is-open { flex-grow: 7; }
+.rf-shelf button { all: unset; box-sizing: border-box; position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: var(--r); background: #0a1a7a; color: #fff; cursor: pointer; transition: background .25s; }
+.rf-shelf li:not(.is-open) button:hover { background: #122590; }
+.rf-shelf button:focus-visible { outline: 2px solid var(--t-accent-dark); outline-offset: 3px; }
+.rf-shelf .is-open button { background: #fff; color: var(--t-navy); cursor: default; }
+.rf-n { position: absolute; top: 18px; left: 0; right: 0; text-align: center; font: 600 15px/1 var(--font-mono-face), ui-monospace, monospace; color: var(--t-accent-dark); transition: opacity .2s; }
+/* the spine title runs up the side in up to two whole lines (no mid-word cut, no ellipsis) */
+.rf-spine { position: absolute; left: 50%; bottom: 20px; top: 54px; width: 36px; transform: translateX(-50%) rotate(180deg); writing-mode: vertical-rl; overflow: hidden; font-size: 13px; line-height: 18px; font-weight: 600; color: rgba(255, 255, 255, .78); overflow-wrap: normal; transition: opacity .2s; }
+.rf-page { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding: clamp(24px, 2.6vw, 36px); opacity: 0; visibility: hidden; transition: opacity .3s .15s, visibility 0s .45s; width: var(--open); }
+.rf-page small { font: 600 13px/1 var(--font-mono-face), ui-monospace, monospace; letter-spacing: .04em; color: var(--t-accent-light); }
+.rf-page b { font-size: clamp(24px, 2.4vw, 34px); font-weight: 700; line-height: 1.18; letter-spacing: -0.01em; text-wrap: balance; }
+.rf-page.is-long b { font-size: clamp(18px, 1.7vw, 26px); line-height: 1.25; }
+.rf-page em { font-style: normal; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--t-muted); }
+.rf-shelf .is-open .rf-n, .rf-shelf .is-open .rf-spine { opacity: 0; }
+.rf-shelf .is-open .rf-page { opacity: 1; visibility: visible; transition: opacity .35s .2s, visibility 0s; }
+.rf-more { margin-top: 28px; }
+@media (max-width: 960px) {
+  .rf-head { grid-template-columns: 1fr; }
+}
+/* phones: spines become rows; the tapped row opens to the full title */
+@media (max-width: 720px) {
+  .rf-shelf { flex-direction: column; height: auto; gap: 6px; }
+  .rf-shelf li, .rf-shelf li.is-open { flex: none; }
+  .rf-shelf button { height: auto; min-height: 56px; }
+  .rf-n { top: 20px; left: 16px; right: auto; text-align: left; }
+  .rf-spine { position: static; display: block; width: auto; transform: none; writing-mode: horizontal-tb; padding: 17px 16px 17px 56px; font-size: 15px; line-height: 1.4; white-space: normal; text-wrap: pretty; }
+  .rf-page { position: static; display: none; width: auto; padding: 20px; gap: 14px; }
+  .rf-shelf .is-open .rf-spine { display: none; }
+  .rf-shelf .is-open .rf-page { display: flex; }
+  .rf-page b, .rf-page.is-long b { font-size: 20px; line-height: 1.3; }
+}
+@media (prefers-reduced-motion: reduce) { .rf-shelf li, .rf-page, .rf-n, .rf-spine { transition: none; } }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { rcCriteria, rcDeadline, rcEligibility, rcFinal, rcIntro, rcPaper, rcSelection, rcThemes } from "@/data/researchCall";
+import { finalists } from "@/data/researchFinalists";
 import "./guide.css";
 
 // App › Research tabs, same pattern as App › Hackathon (HackInfo.tsx): My paper | Call | Guidelines | Final.
@@ -93,8 +94,20 @@ export function Final() {
       <section className="panel hk-pool">
         <small>Total prize fund</small>
         <b><span className="hk-cur-sm">₮</span>{rcFinal.prize}</b>
-        <p>Eight shortlisted teams present at the final session.</p>
+        <p>Nine shortlisted teams present at the final session.</p>
       </section>
+      {/* Top 9 papers shortlisted for the final (owner, 2 Dec); data: src/data/researchFinalists.ts */}
+      <h2 className="hk-sec">Top {finalists.length} papers</h2>
+      <p className="hk-sec-sub">Shortlisted by the review panel for the final.</p>
+      <ol className="rf-app" aria-label={`Top ${finalists.length} papers`}>
+        {finalists.map((f, i) => (
+          <li key={f.title}>
+            <span>{String(i + 1).padStart(2, "0")}<small>/{String(finalists.length).padStart(2, "0")}</small></span>
+            <b>{f.title}</b>
+            {f.school && <em>{f.school}</em>}
+          </li>
+        ))}
+      </ol>
       <div className="settings-group rc-facts">
         <div className="settings-row"><span><b>{rcFinal.date}</b><small>{rcFinal.time}, Ulaanbaatar time</small></span></div>
         <div className="settings-row"><span><b>{rcFinal.place}</b><small>{rcFinal.venue}</small></span></div>
