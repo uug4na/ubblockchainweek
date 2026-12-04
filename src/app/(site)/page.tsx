@@ -15,6 +15,8 @@ import { ScrollFx } from "@/components/ScrollFx";
 import { Faq } from "@/components/Faq";
 import { PowerFx } from "@/components/PowerFx";
 import { ResearchFinalists } from "@/components/ResearchFinalists";
+import { FeaturedVideo } from "@/components/FeaturedVideo";
+import { featuredVideo } from "@/data/videos";
 
 // Landing page, laid out like token2049.com/dubai: full-bleed hero with a stats strip, a light
 // centred carousel, a bento gallery, a dark "attended by" band, a partner wall, three CTA cards.
@@ -122,6 +124,17 @@ export default function Home() {
       <section className="t-band band-light t-dotted has-minis">
         <div className="t-wrap">
           <div data-reveal><Carousel slides={slides} /></div>
+          {/* Featured video: the Bank of Mongolia Governor's De Facto interview (owner, 4 Dec; src/data/videos.ts).
+              Inside the carousel band, not a band of its own (owner: its own band was too much white space). */}
+          <div className="fv-grid" id="interview" data-reveal>
+            <FeaturedVideo label={`Play: ${featuredVideo.en.title}`} />
+            <div className="fv-copy">
+              <p className="t-eyebrow">{featuredVideo.en.eyebrow}</p>
+              <h2 className="t-title t-title-sm">{featuredVideo.en.title}</h2>
+              <p>{featuredVideo.en.body}</p>
+              <a href={`https://youtu.be/${featuredVideo.id}`} target="_blank" rel="noopener noreferrer" className="fom-link">Watch on YouTube <ArrowRight size={16} /></a>
+            </div>
+          </div>
         </div>
       </section>
 
