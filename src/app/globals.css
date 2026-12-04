@@ -3236,6 +3236,18 @@ body { transition: background-color .55s cubic-bezier(.4, 0, .2, 1); }
 .rs-powered { display: flex; align-items: center; gap: 10px; margin: -4px 0 18px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 .rs-powered a { display: inline-flex; color: var(--ink); }
 .rs-most { display: block; width: 105px; height: 24px; background: currentColor; -webkit-mask: url("/brand/partners/svg/most-white.svg") center / contain no-repeat; mask: url("/brand/partners/svg/most-white.svg") center / contain no-repeat; }
+/* FeaturedVideo (owner, 4 Dec): 16:9 thumbnail with a play button, then the YouTube player */
+.fv-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
+.fv-frame iframe, .fv-play, .fv-play img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.fv-play { padding: 0; cursor: pointer; background: none; }
+.fv-play img { object-fit: cover; }
+.fv-btn { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: #111; transition: scale .2s; }
+.fv-btn svg { margin-left: 3px; }
+.fv-play:hover .fv-btn { scale: 1.08; }
+.fv-app { display: grid; gap: 14px; }
+.fv-app h2 { margin: 0; font-size: 18px; }
+.fv-app p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.fv-app .fv-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 .rs-list { display: grid; gap: 12px; }
 .rs-list .panel + .panel { margin-top: 0; }
 .rs-card { display: grid; gap: 14px; }

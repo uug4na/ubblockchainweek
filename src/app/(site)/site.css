@@ -2068,6 +2068,12 @@ html:has(.t-site)::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .rf-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px clamp(32px, 5vw, 80px); align-items: end; margin-bottom: clamp(32px, 4vw, 52px); }
 .rf-head > * { min-width: 0; }
 .rf-head .t-title { margin: 0; }
+/* Featured video (owner, 4 Dec): a row under the carousel, in the same band (its own band was too much white space). Video left, copy right; stacked on phones */
+.fv-grid { margin-top: clamp(40px, 5vw, 64px); scroll-margin-top: calc(var(--hh, 72px) + 24px); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.fv-copy .t-title { margin: 0 0 14px; }
+.fv-copy .fom-link { color: var(--t-navy); }
+.fv-copy > p:not(.t-eyebrow) { margin: 0 0 20px; font-size: 16px; line-height: 1.6; max-width: 460px; }
+@media (max-width: 860px) { .fv-grid { grid-template-columns: 1fr; } }
 /* owner, 2 Dec: the research conference is powered by MOST Fintech (their own white logo, from most.mn) */
 .rf-powered { display: flex; align-items: center; gap: 14px; margin: 22px 0 0; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .55); }
 .rf-powered a { display: inline-flex; }

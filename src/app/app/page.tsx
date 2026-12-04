@@ -22,6 +22,8 @@ import { PartnerWheel, PinnedPartners } from "@/components/PartnerWheel";
 import { NowCards } from "@/components/NowCards";
 import { UpNextCards } from "@/components/UpNextCards";
 import { AppGuide } from "@/components/AppGuide";
+import { FeaturedVideo } from "@/components/FeaturedVideo";
+import { featuredVideo } from "@/data/videos";
 
 const start = new Date(site.startISO).getTime();
 const end = new Date(site.endISO).getTime();
@@ -136,6 +138,13 @@ export default function AppHome() {
 
       <NowCards live={live} now={now} attended={me?.attended ?? []} online={onlineOf} />
       <UpNextCards sessions={sessions} now={now} attended={me?.attended ?? []} online={onlineOf} />
+      {/* Featured video (owner, 4 Dec): the Bank of Mongolia Governor's De Facto interview (src/data/videos.ts) */}
+      <section className="panel fv-app">
+        <FeaturedVideo label={`Play: ${featuredVideo.en.title}`} />
+        <span className="fv-eyebrow">{featuredVideo.en.eyebrow}</span>
+        <h2>{featuredVideo.en.title}</h2>
+        <p>{featuredVideo.en.body}</p>
+      </section>
 
       {/* PC (>=1100px): main column left, shortcuts rail right. Phones: the wrappers vanish (display: contents). */}
       <div className="desk is-home">
