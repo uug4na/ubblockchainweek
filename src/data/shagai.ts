@@ -18,7 +18,7 @@ export const COMBOS: { id: Combo; name: string; rule: string; lucky: number; x: 
   { id: "berkh", name: "Dorvon Berkh", rule: "One of each animal", lucky: 2, x: 2 },
   { id: "nomad", name: "Grand Nomad", rule: "4 lucky", lucky: 4, x: 3 },
   { id: "pack", name: "Lucky Pack", rule: "3 lucky", lucky: 3, x: 1.5 },
-  { id: "balance", name: "The Balance", rule: "2 lucky", lucky: 2, x: 0 },
+  { id: "balance", name: "The Balance", rule: "2 lucky", lucky: 2, x: 1 },
   { id: "stray", name: "Stray Flock", rule: "1 lucky", lucky: 1, x: 0 },
   { id: "frost", name: "Winter Frost", rule: "0 lucky", lucky: 0, x: 0 },
 ];
