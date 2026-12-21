@@ -1,24 +1,24 @@
 "use client";
 
-import Link from "next/link";
-import { ChevronLeft, Gift } from "lucide-react";
 import { useOpen } from "@/lib/open";
+import { useMe } from "@/lib/me";
 import { PageSkeleton } from "@/components/Skeleton";
+import { AuthPanel } from "@/components/AuthPanel";
+import { ArdcoinSwap } from "@/components/ArdcoinSwap";
 
-// Spend (merch) is closed for now (src/data/open.ts): direct links land on a Coming soon page.
+// Owner, 21 Dec 2026: Spend is closed (src/data/open.ts). The page shows only the ARDCoin card, read-only:
+// "Pending" / "ARD sent your ARDCoin." for those who swapped, "Claiming closed" for everyone else (database 0164).
 export default function MerchLayout({ children }: { children: React.ReactNode }) {
   const open = useOpen();
+  const { status, me } = useMe();
   if (open.merch) return <>{children}</>;
-  if (open.loading) return <PageSkeleton />;
+  if (open.loading || status === "loading") return <PageSkeleton />;
+  if (status === "out" || !me) return <AuthPanel title="ARDCoin" lead="Sign in to see your ARDCoin swap." />;
   return (
     <>
-      <Link href="/app/games" className="back-link game-back"><ChevronLeft size={18} /> Games</Link>
-      <h1 className="app-h1">Spend stars.</h1>
-      <section className="panel stars-soon">
-        <span className="stars-soon-ico" aria-hidden><Gift size={26} /></span>
-        <h2>Coming soon</h2>
-        <p className="muted">Merch and rewards open closer to the week.</p>
-      </section>
+      <span className="eyebrow">ARDCoin</span>
+      <h1 className="app-h1">Your ARDCoin.</h1>
+      <ArdcoinSwap me={me} closed />
     </>
   );
 }
