@@ -4,7 +4,7 @@
 // person, first 100 (ardcoin_stock). Attendees fill in their name and the phone number registered in the ARD app (no ACO address since 0083); ARD send the coins 7 days
 // after the swap. Separate from the one merch swap.
 import { useEffect, useRef, useState } from "react";
-import { Check, Clock, Star } from "lucide-react";
+import { Check, Clock, Lock, Star } from "lucide-react";
 import { ArdcoinMark } from "@/components/PartnerMarks";
 import { api, setMe, type Me } from "@/lib/me";
 import { haptic } from "@/lib/haptics";
@@ -16,7 +16,8 @@ type State = { cost: number; coins: number; stock: number; left: number; mine: S
 
 const n = (x: number) => x.toLocaleString("en-US");
 
-export function ArdcoinSwap({ me }: { me: Me }) {
+// closed (owner, 21 Dec 2026): read-only. Swappers see their status; everyone else sees "Claiming closed".
+export function ArdcoinSwap({ me, closed = false }: { me: Me; closed?: boolean }) {
   // last-seen copy first (no pop-in on return visits), then the fresh one replaces it in place
   const [s, setS] = useRemembered<State>("ardcoin");
   const [form, setForm] = useState(false);
@@ -73,7 +74,7 @@ export function ArdcoinSwap({ me }: { me: Me }) {
       <div className="aco-top">
         <span className="aco-mark"><ArdcoinMark size={16} /></span>
         <span className="aco-tag">Airdrop · Ardcoin</span>
-        {!mine && <span className="aco-left">{s.left > 0 ? `${n(s.left)} left` : "All taken"}</span>}
+        {!mine && !closed && <span className="aco-left">{s.left > 0 ? `${n(s.left)} left` : "All taken"}</span>}
       </div>
       <div className="aco-amount"><b>{n(s.coins)}</b><span>ARDCoin</span></div>
       <p className="aco-sub">For {n(s.cost)}★ · once per person · first {n(s.stock)}</p>
@@ -83,6 +84,11 @@ export function ArdcoinSwap({ me }: { me: Me }) {
         <div className={`aco-success ${mine.status === "sent" ? "" : "is-pending"}`} role="status">
           {mine.status === "sent" ? <Check size={20} /> : <Clock size={20} />}
           <b>{mine.status === "sent" ? "ARD sent your ARDCoin." : "Pending"}</b>
+        </div>
+      ) : closed ? (
+        <div className="aco-success is-pending" role="status">
+          <Lock size={20} />
+          <b>Claiming closed</b>
         </div>
       ) : form ? (
         <form className="aco-form" onSubmit={swap}>
